@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+.panel {
+  padding-block: var(--ds-space-4);
+  border-radius: var(--ds-radius-sm);
+}
+.panel[hidden] {
+  display: none;
+}

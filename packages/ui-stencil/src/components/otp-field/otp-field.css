@@ -1,0 +1,142 @@
+:host {
+  display: block;
+}
+
+.field {
+  display: grid;
+  justify-items: start;
+  gap: var(--ds-space-1);
+}
+
+label {
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
+}
+.required {
+  color: var(--ds-color-danger-text);
+}
+
+.control {
+  position: relative;
+  max-width: 100%;
+}
+.disabled .control {
+  opacity: 0.5;
+}
+
+.boxes {
+  display: grid;
+  grid-auto-columns: minmax(0, 3rem);
+  grid-auto-flow: column;
+  gap: var(--ds-space-2);
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--ds-control-height-lg);
+  border: 1px solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-lg);
+  font-variant-numeric: tabular-nums;
+}
+.invalid .box {
+  border-color: var(--ds-color-danger-text);
+}
+.box.current {
+  border-color: var(--ds-color-focus-ring);
+  outline: 2px solid var(--ds-color-focus-ring);
+  outline-offset: 0;
+}
+
+.caret {
+  width: 1px;
+  height: 1.25em;
+  background: currentColor;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+input {
+  font-family: inherit;
+  /* 16px or more, or iOS zooms in on focus. */
+  font-size: max(16px, 1em);
+}
+
+/*
+ * The real input sits on top of the boxes and receives clicks, taps, typing, paste and
+ * autofill. Its text, caret and selection are transparent; the boxes show them. Not
+ * opacity: 0, which some password managers and autofill treat as hidden.
+ */
+.boxed input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  cursor: text;
+}
+.boxed input::selection {
+  background: transparent;
+}
+.boxed input:focus-visible {
+  outline: none;
+}
+input:disabled {
+  cursor: not-allowed;
+}
+/* Browsers paint autofilled inputs; keep them see-through. */
+.boxed input:autofill {
+  transition: background-color 0s 600000s;
+}
+
+/* Plain: one text box, like ds-text-field. */
+.plain {
+  justify-items: stretch;
+}
+.plain input {
+  width: 100%;
+  height: var(--ds-control-height-md);
+  padding-inline: var(--ds-space-3);
+  border: 1px solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.25em;
+}
+.plain input:focus-visible {
+  border-color: var(--ds-color-focus-ring);
+  outline: 2px solid var(--ds-color-focus-ring);
+  outline-offset: 0;
+}
+.plain.invalid input {
+  border-color: var(--ds-color-danger-text);
+}
+
+.hint {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+.error {
+  color: var(--ds-color-danger-text);
+  font-size: var(--ds-font-size-sm);
+}
+
+@media (forced-colors: active) {
+  .box.current {
+    outline-color: Highlight;
+  }
+}

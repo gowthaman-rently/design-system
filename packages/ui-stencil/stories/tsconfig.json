@@ -1,0 +1,14 @@
+{
+  // Type-checks stories and the Storybook config (not part of the package build). The
+  // stories import the element types from dist/, so run `pnpm build` first.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "rootDir": "..",
+    "resolveJsonModule": true,
+    "types": ["vite/client"]
+  },
+  "include": [".", "../.storybook"]
+}

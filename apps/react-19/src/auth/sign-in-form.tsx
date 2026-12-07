@@ -11,7 +11,7 @@ import {
   IdentifierChip,
   SsoButton,
   TextField,
-} from '@gowthaman-rently/design-system-lit/react'
+} from '@gowthaman-rently/design-system/react'
 import { signIn, signInWithProvider } from './actions'
 import { demo, errorFor, signInStart, type SignInState } from './logic'
 import { routes } from './routes'

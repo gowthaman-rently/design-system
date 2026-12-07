@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ds-space-1) var(--ds-space-4);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+  line-height: 1.5;
+  text-align: center;
+}
+
+a {
+  border-radius: var(--ds-radius-sm);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--ds-color-text);
+}

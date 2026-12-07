@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev:ui": "pnpm --filter design-system-lit dev",
+    "dev:stencil": "pnpm --filter @gowthaman-rently/design-system dev",
     "dev:react": "pnpm --filter react-19 dev",
     "dev:next": "pnpm --filter next-16 dev",
-    "storybook": "pnpm --filter design-system-lit storybook",
+    "storybook": "pnpm --filter @gowthaman-rently/design-system storybook",
+    "storybook:lit": "pnpm --filter design-system-lit storybook",
     "build": "pnpm --recursive build",
-    "typecheck": "pnpm --filter design-system-lit build && pnpm --recursive typecheck",
+    "typecheck": "pnpm --filter design-system-lit --filter @gowthaman-rently/design-system build && pnpm --recursive typecheck",
     "lint": "pnpm --recursive lint"
   }
 }

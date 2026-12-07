@@ -6,6 +6,6 @@ pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
 pin_all_from "app/javascript/controllers", under: "controllers"
 
-# The design system: one ES module with Lit inlined, vendored by bin/sync-design-system
+# The design system: one ES module with Stencil's runtime inlined, vendored by bin/sync-design-system
 # into vendor/javascript. `bin/importmap pin` can't fetch it (GitHub Packages).
-pin "@gowthaman-rently/design-system-lit", to: "design-system-lit.js"
+pin "@gowthaman-rently/design-system", to: "design-system.js"

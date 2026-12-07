@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+.tablist {
+  display: flex;
+  gap: var(--ds-space-1);
+  border-bottom: 1px solid var(--ds-color-border);
+  overflow-x: auto;
+}

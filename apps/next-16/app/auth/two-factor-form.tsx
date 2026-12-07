@@ -3,8 +3,8 @@
 // The two-factor code form. It submits itself when the last digit is typed. "Resend code"
 // posts a separate form, through the button's `form` attribute. Same file in both apps.
 import { useActionState, useRef } from 'react'
-import type { DsResendButton } from '@gowthaman-rently/design-system-lit'
-import { Alert, Button, Checkbox, OtpField, ResendButton } from '@gowthaman-rently/design-system-lit/react'
+import type { DsResendButton } from '@gowthaman-rently/design-system'
+import { Alert, Button, Checkbox, OtpField, ResendButton } from '@gowthaman-rently/design-system/react'
 import { resendCode, verifyCode } from './actions'
 import { twoFactorStart, type ResendState } from './logic'
 
