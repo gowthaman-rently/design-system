@@ -4,7 +4,7 @@
   "description": "Lit web components with React wrappers, design tokens and SSR support",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gowthaman-rently/design-system-lit.git",
+    "url": "git+https://github.com/gowthaman-rently/design-system.git",
     "directory": "packages/ui"
   },
   "publishConfig": {

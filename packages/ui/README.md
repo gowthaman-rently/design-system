@@ -4,11 +4,11 @@ Lit web components with React wrappers, design tokens (light and dark themes) an
 server-side rendering support for Next.js.
 
 - **Storybook:** run `pnpm storybook:lit` in the repository (http://localhost:6006). The
-  hosted Storybook, https://gowthaman-rently.github.io/design-system-lit/, shows
+  hosted Storybook, https://gowthaman-rently.github.io/design-system/, shows
   `@gowthaman-rently/design-system`, which has the same components.
-- **Source:** https://github.com/gowthaman-rently/design-system-lit
+- **Source:** https://github.com/gowthaman-rently/design-system
 
-New work goes into [`@gowthaman-rently/design-system`](https://github.com/gowthaman-rently/design-system-lit/tree/master/packages/ui-stencil), the same
+New work goes into [`@gowthaman-rently/design-system`](https://github.com/gowthaman-rently/design-system/tree/master/packages/ui-stencil), the same
 components built with Stencil, from version 0.3.0. This package gets fixes only, as 0.2.x.
 Moving over means changing the package name in your imports.
 

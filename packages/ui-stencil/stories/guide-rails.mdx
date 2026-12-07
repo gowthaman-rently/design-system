@@ -13,13 +13,13 @@ work unchanged. Use Stimulus to react to their events.
 ### With importmap-rails (no JavaScript bundler)
 
 Use the single-file build: every component in one ES module, with the Stencil runtime
-included and no `import` statements. Each [GitHub release](https://github.com/gowthaman-rently/design-system-lit/releases)
+included and no `import` statements. Each [GitHub release](https://github.com/gowthaman-rently/design-system/releases)
 of `@gowthaman-rently/design-system` (tagged `v` and the version, from `v0.3.0`) has it
 attached, with `tokens.css`. Download both into your app:
 
 ```bash
 version=0.3.0
-base=https://github.com/gowthaman-rently/design-system-lit/releases/download/v$version
+base=https://github.com/gowthaman-rently/design-system/releases/download/v$version
 curl -L -o vendor/javascript/design-system.js $base/design-system.js
 curl -L -o app/assets/stylesheets/design-system-tokens.css $base/tokens.css
 ```

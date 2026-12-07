@@ -1,6 +1,6 @@
 # Builds Storybook for packages/ui-stencil (@gowthaman-rently/design-system) and deploys it
 # to GitHub Pages:
-# https://gowthaman-rently.github.io/design-system-lit/
+# https://gowthaman-rently.github.io/design-system/
 name: Storybook
 
 on:

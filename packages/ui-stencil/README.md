@@ -6,8 +6,8 @@ events and React components as `@gowthaman-rently/design-system-lit`, and contin
 version numbers: this package starts at 0.3.0, and `design-system-lit` gets fixes only, as
 0.2.x.
 
-- **Source:** https://github.com/gowthaman-rently/design-system-lit (`packages/ui-stencil`)
-- **Storybook (docs and live examples):** https://gowthaman-rently.github.io/design-system-lit/
+- **Source:** https://github.com/gowthaman-rently/design-system (`packages/ui-stencil`)
+- **Storybook (docs and live examples):** https://gowthaman-rently.github.io/design-system/
 
 Use one of the two packages per app, not both: they register the same `<ds-*>` tags.
 

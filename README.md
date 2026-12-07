@@ -272,7 +272,7 @@ pnpm storybook        # @gowthaman-rently/design-system (Stencil), http://localh
 pnpm storybook:lit    # @gowthaman-rently/design-system-lit, http://localhost:6006
 ```
 
-Hosted version (the Stencil package): https://gowthaman-rently.github.io/design-system-lit/.
+Hosted version (the Stencil package): https://gowthaman-rently.github.io/design-system/.
 It is rebuilt and deployed by `.github/workflows/storybook.yml` on every push to `master`
 that changes `packages/ui-stencil`. The Lit package's Storybook isn't hosted.
 
