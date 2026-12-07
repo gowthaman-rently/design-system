@@ -93,3 +93,12 @@
   background: var(--ds-color-primary-subtle);
   font-size: var(--ds-font-size-sm);
 }
+
+.page-links {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  color: var(--ds-color-text-muted);
+  list-style: disc;
+}

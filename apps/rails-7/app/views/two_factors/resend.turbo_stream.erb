@@ -1,0 +1,4 @@
+<%= turbo_stream.append "flash" do %>
+  <ds-alert variant="success" auto-dismiss="5">We sent a new code.</ds-alert>
+  <span data-controller="restart" data-restart-selector-value="#resend"></span>
+<% end %>

@@ -1,0 +1,12 @@
+<% content_for :heading, "You're signed in" %>
+<% if signed_in? %>
+  <ds-alert variant="info" heading="Demo state">
+    <p>Signed in as <strong id="signed-in-as"><%= session[:signed_in_as] %></strong>.</p>
+    <% unless session[:trusted_device].nil? %>
+      <p>Trusted device: <span id="trusted-device"><%= session[:trusted_device] %></span></p>
+    <% end %>
+  </ds-alert>
+  <%= button_to "Sign out", sign_out_path, method: :delete, form: { data: { turbo: false } }, class: "ds-link" %>
+<% else %>
+  <p>You aren't signed in. <%= link_to "Sign in", new_session_path, class: "ds-link" %></p>
+<% end %>

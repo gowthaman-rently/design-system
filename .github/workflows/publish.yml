@@ -3,6 +3,8 @@
 # To release: set "version" in packages/ui/package.json (e.g. 0.2.0), push it to
 # master, then publish a GitHub Release tagged with the same version (v0.2.0).
 # "Run workflow" in the Actions tab publishes the version in package.json.
+# A release also gets the single-file bundle and tokens.css attached, for apps without
+# a JavaScript bundler (importmap-rails): see the Rails guide in Storybook.
 name: Publish package
 
 on:
@@ -11,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # attach files to the release
   packages: write
 
 jobs:
@@ -47,3 +49,10 @@ jobs:
       - run: pnpm --filter design-system-lit publish --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Attach the single-file bundle and tokens to the release
+        if: github.event_name == 'release'
+        working-directory: packages/ui
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/bundle/design-system-lit.js tokens.css --clobber

@@ -1,0 +1,12 @@
+<%# locals: form_object, form (builder), fields (attributes, in page order) %>
+<% if form_object.errors.any? %>
+  <ds-error-summary>
+    <ul>
+      <% fields.each do |attribute| %>
+        <% form_object.errors.full_messages_for(attribute).each do |message| %>
+          <li><a href="#<%= form.field_id(attribute) %>"><%= message %></a></li>
+        <% end %>
+      <% end %>
+    </ul>
+  </ds-error-summary>
+<% end %>

@@ -1,0 +1,15 @@
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/storage/*
+/public/assets
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/config/master.key
+/.bundle
+
+# Copied from packages/ui by bin/sync-design-system; run it after building the package.
+/vendor/javascript/design-system-lit.js
+/app/assets/stylesheets/design-system-tokens.css
+/app/assets/images/sprite.svg

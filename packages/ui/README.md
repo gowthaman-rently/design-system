@@ -54,11 +54,28 @@ import '@gowthaman-rently/design-system-lit'
 <ds-button variant="secondary">Save</ds-button>
 ```
 
+### Without a bundler (e.g. Rails with importmap)
+
+`dist/bundle/design-system-lit.js` (also exported as `@gowthaman-rently/design-system-lit/bundle`)
+is every component in one minified ES module, with Lit included. Each GitHub release has it
+attached, with `tokens.css`. See the Rails guide in Storybook.
+
 ## Components
 
 | Element                        | React               |
 | ------------------------------ | ------------------- |
+| `<ds-alert>`                   | `Alert`             |
+| `<ds-auth-card>`               | `AuthCard`          |
 | `<ds-button>`                  | `Button`            |
+| `<ds-checkbox>`                | `Checkbox`          |
+| `<ds-error-summary>`           | `ErrorSummary`      |
+| `<ds-icon>`                    | `Icon`              |
+| `<ds-identifier-chip>`         | `IdentifierChip`    |
+| `<ds-legal-footer>`            | `LegalFooter`       |
+| `<ds-otp-field>`               | `OtpField`          |
+| `<ds-password-checklist>`      | `PasswordChecklist` |
+| `<ds-resend-button>`           | `ResendButton`      |
+| `<ds-sso-button>`              | `SsoButton`         |
 | `<ds-text-field>`              | `TextField`         |
 | `<ds-dialog>`                  | `Dialog`            |
 | `<ds-tabs>` + `<ds-tab>` + `<ds-tab-panel>` | `Tabs` + `Tab` + `TabPanel` |
@@ -66,7 +83,18 @@ import '@gowthaman-rently/design-system-lit'
 Properties, events, slots and CSS parts are documented in Storybook, and in
 `custom-elements.json` in this package.
 
+Links in your own HTML use classes from `tokens.css`: `ds-link`, `ds-link--muted` and
+`ds-link--inline`. So do native controls the components don't cover, like a `<select>`:
+`ds-field` (label, hint, error) and `ds-input` (the box). In React, `Field` adds them and
+links the label, hint and error.
+
+The icons are also SVG files: `dist/icons/<name>.svg`, and `dist/icons/sprite.svg` with a
+`<symbol id="ds-icon-<name>">` per icon (exported as `@gowthaman-rently/design-system-lit/icons/*`).
+
 ## Theming
 
-Override any `--ds-*` variable from `tokens.css` on `:root` or any element, and force a
-theme with `<html data-theme="dark">` or `<html data-theme="light">`.
+Override any `--ds-*` variable from `tokens.css` on `:root` or any element.
+
+The dark theme follows the operating system. If your app has no dark mode, add
+`<html data-theme="light">`, or the components turn dark on devices set to dark mode.
+`<html data-theme="dark">` forces the dark theme.

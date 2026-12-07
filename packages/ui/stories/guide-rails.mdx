@@ -10,14 +10,35 @@ work unchanged. Use Stimulus to react to their events.
 
 ## 1. Install
 
-You need a JavaScript bundler: [jsbundling-rails](https://github.com/rails/jsbundling-rails)
-(esbuild, Bun or Rollup) or [Vite Ruby](https://vite-ruby.netlify.app).
+### With importmap-rails (no JavaScript bundler)
 
-`importmap-rails` isn't supported yet: `bin/importmap pin` downloads packages from public
-CDNs, which can't access GitHub Packages.
+Use the single-file build: every component in one ES module, with Lit included and no
+`import` statements. Each [GitHub release](https://github.com/gowthaman-rently/design-system-lit/releases)
+has it attached, with `tokens.css`. Download both into your app:
 
-Add an `.npmrc` to the root of your Rails app. GitHub Packages needs a token with the
-`read:packages` scope, even for public packages.
+```bash
+version=0.2.0
+base=https://github.com/gowthaman-rently/design-system-lit/releases/download/v$version
+curl -L -o vendor/javascript/design-system-lit.js $base/design-system-lit.js
+curl -L -o app/assets/stylesheets/design-system-tokens.css $base/tokens.css
+```
+
+The same file is in the npm package, at `dist/bundle/design-system-lit.js`.
+
+```ruby
+# config/importmap.rb
+pin "@gowthaman-rently/design-system-lit", to: "design-system-lit.js"
+```
+
+`bin/importmap pin @gowthaman-rently/design-system-lit` doesn't work: it downloads from
+public CDNs, which can't read GitHub Packages.
+
+### With a JavaScript bundler
+
+With [jsbundling-rails](https://github.com/rails/jsbundling-rails) (esbuild, Bun or Rollup)
+or [Vite Ruby](https://vite-ruby.netlify.app), install the package. Add an `.npmrc` to the
+root of your Rails app. GitHub Packages needs a token with the `read:packages` scope, even
+for public packages.
 
 ```ini
 @gowthaman-rently:registry=https://npm.pkg.github.com
@@ -43,8 +64,15 @@ Load the design tokens once. With cssbundling-rails, in
 @import "@gowthaman-rently/design-system-lit/tokens.css";
 ```
 
-Without a CSS bundler, copy `node_modules/@gowthaman-rently/design-system-lit/tokens.css`
-into `app/assets/stylesheets/` and load it with `stylesheet_link_tag`.
+Without a CSS bundler, copy `tokens.css` into `app/assets/stylesheets/` (see above) and
+load it with `stylesheet_link_tag`.
+
+**Light-only app? Set the theme.** The components switch to their dark theme when the
+operating system uses dark mode. If your app has no dark mode, keep them light:
+
+```html
+<html lang="en" data-theme="light">
+```
 
 ## 3. Use them in views
 
@@ -73,6 +101,7 @@ or absent:
     name="<%= form.field_name(:email) %>"
     value="<%= @user.email %>"
     error="<%= @user.errors.full_messages_for(:email).first %>"
+    autocomplete="email"
     required
   ></ds-text-field>
 
@@ -80,9 +109,493 @@ or absent:
 <% end %>
 ```
 
-- `required` and `type="email"` are validated in the browser before submitting.
-- `error` shows the model's validation message, and marks the field invalid.
+- Enter in a field submits the form, as in a native input.
+- `required`, `type`, `pattern`, `minlength` and `maxlength` are validated in the browser
+  before submitting. Their messages appear under the field after the user tries to submit,
+  not when they leave the field, so the page doesn't move under their pointer.
+- `error` shows the model's validation message and marks the field invalid for screen
+  readers. It doesn't stop the form from being submitted again, so once the user has fixed
+  the value, the next submit reaches your controller, which renders the page without it.
 - Turbo submits the form as usual, including these fields.
+- `@tailwindcss/forms` styles `[type='email']`, which matches the component's own `type`
+  attribute. `tokens.css` undoes that, so you don't need to do anything.
+
+Other input attributes work as on `<input>`: `inputmode`, `enterkeyhint`, `spellcheck`,
+`autocomplete`, `autofocus`, `readonly`, `disabled`, and `min`, `max`, `step` with
+`type="number"`. For one-time codes, use `ds-otp-field` (see "Verification codes" below).
+
+### Your own validation rules
+
+Use `setCustomValidity()`, as on a native input. A message makes the field invalid, so the
+form won't submit; `''` makes it valid again. For example, in a Stimulus controller:
+
+```js
+checkConfirmation() {
+  const matches = this.confirmationTarget.value === this.passwordTarget.value
+  this.confirmationTarget.setCustomValidity(matches ? "" : "Passwords don't match.")
+}
+```
+
+The message shows under the field after a submit attempt. If you show messages yourself,
+elsewhere on the page, add `hide-validation-message`: the field is still invalid, but
+shows only `error`.
+
+If you set `error` from JavaScript when the user leaves a field, reserve its line, or the
+button below moves when the message appears and the user's click misses it:
+
+```css
+ds-text-field::part(error) {
+  min-height: 1lh;
+}
+```
+
+### Other fields: selects and text areas
+
+For a native control the components don't cover, like a `<select>`, the `ds-field` classes
+give it the same label, hint and error as `ds-text-field`, and `ds-input` gives it the same
+box. Link the hint and error with `aria-describedby`, and set `aria-invalid` while there's an
+error:
+
+```html
+<% state_errors = @user.errors.full_messages_for(:state) %>
+<div class="ds-field">
+  <%= form.label :state, class: "ds-field__label" do %>
+    State<span class="ds-field__required" aria-hidden="true"> *</span>
+  <% end %>
+  <%= form.select :state, US_STATES, { include_blank: "Choose a state" },
+        class: "ds-input", required: true,
+        aria: { describedby: [form.field_id(:state, :hint), (form.field_id(:state, :error) if state_errors.any?)].compact.join(" "),
+                invalid: state_errors.any? } %>
+  <p class="ds-field__hint" id="<%= form.field_id(:state, :hint) %>">Where you live.</p>
+  <p class="ds-field__error" id="<%= form.field_id(:state, :error) %>"><%= state_errors.first %></p>
+</div>
+```
+
+- These are plain classes, not a component: a `<label>` and `aria-describedby` can't reach
+  into a component's shadow DOM, so the control has to be in your HTML.
+- `ds-input` is specific enough to beat `@tailwindcss/forms`, and leaves a select's arrow
+  where the plugin puts it.
+
+### Passwords
+
+`password-toggle` adds a button that shows the password:
+
+```html
+<ds-text-field
+  label="Password"
+  type="password"
+  name="<%= form.field_name(:password) %>"
+  autocomplete="current-password"
+  password-toggle
+></ds-text-field>
+```
+
+Not yet verified: the `<input>` is inside the component's shadow root, and we haven't
+tested whether password managers (Chrome, Safari Keychain, 1Password, Bitwarden) save and
+fill it. Test that before you use the component on sign-in, sign-up or change-password
+pages.
+
+### Checkboxes
+
+The label goes inside the tag, so it can contain links. A click on a link follows it; a
+click on the rest of the label toggles the box.
+
+```html
+<ds-checkbox name="<%= form.field_name(:terms) %>" value="1" required>
+  I agree to the <%= link_to "Terms of Service", terms_path %>
+</ds-checkbox>
+```
+
+Like a native checkbox, it submits `name=value` when checked and nothing when unchecked.
+`form.check_box` adds a hidden `"0"` field so that `params` always has the key; do the same,
+before the checkbox:
+
+```html
+<input type="hidden" name="<%= form.field_name(:remember_me) %>" value="0" autocomplete="off">
+<ds-checkbox
+  name="<%= form.field_name(:remember_me) %>"
+  value="1"
+  hint="Don't use this on a shared computer."
+  <%= "checked" if @user.remember_me %>
+>
+  Trust this device for 30 days
+</ds-checkbox>
+```
+
+- `autocomplete="off"` on the hidden field stops Firefox from restoring an old value
+  after a reload; `form.check_box` adds it too.
+- The `checked` attribute is the initial state. Form reset goes back to it.
+- `required` means it must be checked. The browser's message appears after a submit attempt.
+- `error` shows a message from the server, like on `ds-text-field`.
+
+### Verification codes
+
+`ds-otp-field` shows a box per digit. Underneath it's one `<input>` with
+`autocomplete="one-time-code"`, so phones offer the code from a text message, pasting a
+whole code works ("123 456" and "Your code is 123456" become `123456`), and screen readers
+announce a single field.
+
+```html
+<%= form_with url: two_factor_path do |form| %>
+  <ds-otp-field
+    label="Verification code"
+    name="code"
+    hint="Enter the 6-digit code we sent to your phone."
+    error="<%= @code_error %>"
+    autofocus
+    required
+  ></ds-otp-field>
+
+  <ds-button type="submit">Verify</ds-button>
+<% end %>
+```
+
+- It accepts digits only. `length` sets how many (default 6).
+- `plain` shows one ordinary text box instead of a box per digit.
+- A shorter code doesn't submit: "Enter all 6 digits." appears after a submit attempt. Set
+  `incomplete-message` to translate it.
+- Enter submits the form.
+
+To submit as soon as the last digit is entered, listen to `ds-complete`:
+
+```html
+<ds-otp-field name="code" label="Verification code" required
+  data-controller="otp" data-action="ds-complete->otp#submit"></ds-otp-field>
+```
+
+```js
+// app/javascript/controllers/otp_controller.js
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  submit() {
+    this.element.form.requestSubmit()
+  }
+}
+```
+
+The field's value is already in the form when `ds-complete` fires, so the whole code is
+submitted.
+
+## Sign-in and account pages
+
+### Page layout
+
+`ds-auth-card` is the whole page: a centred card with a logo, the page's `<h1>` and your
+content, and a footer below. Under 640px wide the card fills the screen. A layout for all
+sign-in, password and verification pages:
+
+```html
+<%# app/views/layouts/auth.html.erb, inside <body> %>
+<main>
+  <ds-auth-card heading="<%= content_for(:heading) %>">
+    <%= image_tag "logo.svg", alt: "Rently", height: 32, slot: "logo" %>
+    <%= yield %>
+    <ds-legal-footer
+      slot="footer"
+      privacy-href="<%= privacy_url %>"
+      terms-href="<%= terms_url %>"
+      target="_blank"
+    ></ds-legal-footer>
+  </ds-auth-card>
+</main>
+```
+
+```html
+<%# a view %>
+<% content_for :heading, "Sign in" %>
+<%= form_with url: session_path, class: "grid gap-4" do |form| %>…<% end %>
+```
+
+- The card's direct children are spaced 1rem apart. A form is one child, so space the
+  fields inside it yourself, e.g. with `class: "grid gap-4"` as above. Without it, a
+  field's label touches the error message of the field above.
+- `--ds-auth-card-width` changes the card's width (default `28rem`).
+- `ds-legal-footer` shows a link only when its URL is set. Content inside it, like a
+  copyright line, comes after the links. `privacy-label` and `terms-label` translate them.
+
+### Buttons and links
+
+`full-width` makes a button as wide as the card; `variant="link"` makes a button that
+looks like a link:
+
+```html
+<ds-button type="submit" full-width>Sign in</ds-button>
+<ds-button variant="link" data-action="click->login#otherMethod">Use another method</ds-button>
+```
+
+Style your own links with classes from `tokens.css`. They beat Tailwind Preflight's
+`a { color: inherit }`, so no extra CSS is needed:
+
+```html
+<%= link_to "Forgot password?", new_password_path, class: "ds-link" %>
+Need help? <%= link_to "Contact support", support_path, class: "ds-link ds-link--muted" %>
+I agree to the <%= link_to "Terms", terms_path, class: "ds-link ds-link--inline" %>
+```
+
+- `ds-link`: a link on its own, e.g. "Forgot password?". Not underlined until hover, so
+  don't use it inside a sentence.
+- `ds-link ds-link--muted`: secondary links, in the muted text color. Always underlined.
+- `ds-link ds-link--inline`: links inside a sentence, in alert messages and checkbox
+  labels. Always underlined.
+
+### Sign in with Google or Microsoft
+
+OmniAuth expects a POST with the CSRF token, so put `ds-sso-button` in a form. Turn Turbo
+off for it: the redirect to the provider leaves your site, which Turbo can't follow.
+
+```html
+<%= form_with url: "/auth/google_oauth2", method: :post, data: { turbo: false } do %>
+  <ds-sso-button provider="google" type="submit" full-width>Continue with Google</ds-sso-button>
+<% end %>
+<%= form_with url: "/auth/microsoft_graph", method: :post, data: { turbo: false } do %>
+  <ds-sso-button provider="microsoft" type="submit" full-width>Continue with Microsoft</ds-sso-button>
+<% end %>
+```
+
+The logo comes with the component. Google and Microsoft require label wording such as
+"Sign in with Google" or "Continue with Microsoft".
+
+### The email on the password step
+
+`ds-identifier-chip` shows the email entered on the previous step, with a pencil link back
+to it. Long addresses are cut with "…"; screen readers still read all of it.
+
+```html
+<ds-identifier-chip href="<%= new_session_path %>" edit-label="Change email address">
+  <%= @email %>
+</ds-identifier-chip>
+```
+
+Without `href`, the pencil is a button that fires `ds-edit`.
+
+### New passwords
+
+`ds-password-checklist` ticks off the rules as the user types. Write the rules as a list
+inside it; before the JavaScript loads, the list shows as written. `for` and `confirm` are
+the `id`s of the password and confirmation fields.
+
+```html
+<%= form_with model: @user, url: password_path, method: :patch, class: "grid gap-4" do |form| %>
+  <ds-text-field
+    id="<%= form.field_id(:password) %>"
+    name="<%= form.field_name(:password) %>"
+    type="password"
+    label="New password"
+    autocomplete="new-password"
+    password-toggle
+    required
+  ></ds-text-field>
+
+  <ds-password-checklist
+    for="<%= form.field_id(:password) %>"
+    confirm="<%= form.field_id(:password_confirmation) %>"
+  >
+    <ul>
+      <% User::PASSWORD_RULES.each do |rule| %>
+        <li data-pattern="<%= rule[:pattern].source %>"><%= rule[:message] %></li>
+      <% end %>
+      <li data-match>Passwords match</li>
+    </ul>
+  </ds-password-checklist>
+
+  <ds-text-field
+    id="<%= form.field_id(:password_confirmation) %>"
+    name="<%= form.field_name(:password_confirmation) %>"
+    type="password"
+    label="Confirm new password"
+    autocomplete="new-password"
+    required
+  ></ds-text-field>
+
+  <ds-button type="submit" full-width>Change password</ds-button>
+<% end %>
+```
+
+```ruby
+# app/models/user.rb: the same rules validate on the server.
+PASSWORD_RULES = [
+  { pattern: /.{8,}/, message: "At least 8 characters" },
+  { pattern: /[A-Z]/, message: "An uppercase letter" },
+  { pattern: /[0-9]/, message: "A number" },
+].freeze
+
+validate do
+  PASSWORD_RULES.each { |rule| errors.add(:password, rule[:message]) unless password.to_s.match?(rule[:pattern]) } if password
+end
+```
+
+- `data-pattern` is a regular expression the password must contain a match for. Ruby and
+  JavaScript agree on simple patterns like these; avoid Ruby-only syntax such as `\A` or
+  `(?<name>…)`.
+- The form doesn't submit until every rule is met and the confirmation matches. The
+  checklist sets the fields' validity with `setCustomValidity()`; their messages
+  (`invalid-message`, `mismatch-message`) show after a submit attempt. Don't set custom
+  validity on these fields yourself.
+- `ds-change` fires when the password becomes valid or invalid (`event.detail.valid`), if
+  you want to react, e.g. enable a button.
+- `show-on-focus` hides the list until the password field gets focus.
+- A shown password goes back to hidden when the form is submitted.
+
+### Resend with a countdown
+
+`ds-resend-button` can't be used until its countdown ends. Pass the seconds left from the
+server, so reloading the page doesn't reset it. The resend action posts to a different
+URL than the code form, and forms can't be nested, so give it its own empty form and point
+to it with `form`:
+
+```html
+<%= form_with url: two_factor_path, class: "grid gap-4" do |form| %>
+  <ds-otp-field name="code" label="Verification code" required autofocus></ds-otp-field>
+
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <ds-checkbox name="trust_device" value="1">Trust this device for 30 days</ds-checkbox>
+    <ds-resend-button id="resend" form="resend-code" type="submit" seconds="<%= @seconds_until_resend %>">
+      Resend code
+    </ds-resend-button>
+  </div>
+
+  <ds-button type="submit" full-width>Verify</ds-button>
+<% end %>
+
+<%= form_with url: resend_two_factor_path, id: "resend-code" do %><% end %>
+```
+
+- While it counts, it shows the time left (`0:27`), ignores clicks and stays focusable.
+  Screen readers hear "Available in 27 seconds" as its description, and "You can resend
+  the code now." once, when it ends. `waiting-description` and `ready-message` translate
+  them.
+- It fires `ds-ready` when the countdown ends. `restart()` starts it again.
+
+To resend without leaving the page, answer the resend form with a Turbo Stream. A stream
+can't call `restart()`, so it adds a small element whose Stimulus controller does. (A
+stream that replaces the button would also restart it, but the user's focus would be
+lost with it.) Keep an HTML answer for when JavaScript hasn't loaded:
+
+```ruby
+# app/controllers/two_factors_controller.rb
+def resend
+  # … send the code, and remember when it may be sent again …
+  respond_to do |format|
+    format.turbo_stream
+    format.html { redirect_to two_factor_path, notice: "We sent a new code." }
+  end
+end
+```
+
+```html
+<%# app/views/two_factors/resend.turbo_stream.erb %>
+<%= turbo_stream.append "flash" do %>
+  <ds-alert variant="success" auto-dismiss="5">We sent a new code.</ds-alert>
+  <span data-controller="restart" data-restart-selector-value="#resend"></span>
+<% end %>
+```
+
+```js
+// app/javascript/controllers/restart_controller.js
+import { Controller } from "@hotwired/stimulus"
+
+// Restarts the countdown of the button that `selector` matches, then removes itself.
+export default class extends Controller {
+  static values = { selector: String }
+
+  connect() {
+    document.querySelector(this.selectorValue)?.restart()
+    this.element.remove()
+  }
+}
+```
+
+`#flash` is a container in the layout (see "Flash messages and errors"). The code the user
+has typed stays in the field.
+
+### Icons
+
+`ds-icon` draws an icon from the built-in set in the text color, `1em` square: `check`,
+`check-circle`, `circle`, `close`, `edit`, `error`, `eye`, `eye-off`, `info`, `timer`,
+`warning`, and the `google` and `microsoft` logos.
+
+```html
+<ds-icon name="timer"></ds-icon>                    <%# decorative %>
+<ds-icon name="warning" label="Warning"></ds-icon>  <%# announced as an image %>
+```
+
+The same icons are in the package as SVG files, for places without the components, like
+a plain link or a mailer: `dist/icons/<name>.svg`, and `dist/icons/sprite.svg` with one
+`<symbol id="ds-icon-<name>">` per icon. Copy the sprite into `app/assets/images/` and:
+
+```html
+<svg width="16" height="16" aria-hidden="true">
+  <use href="<%= image_path("sprite.svg") %>#ds-icon-check"></use>
+</svg>
+```
+
+Line icons are drawn in `currentColor`, so they take the text color.
+
+## Flash messages and errors
+
+`ds-alert` shows a message. `variant` is `info` (default), `success`, `warning` or
+`danger`. In your layout:
+
+```html
+<% flash.each do |type, message| %>
+  <ds-alert variant="<%= { "notice" => "success", "alert" => "danger" }.fetch(type, "info") %>">
+    <%= message %>
+  </ds-alert>
+<% end %>
+```
+
+- `heading` adds a bold first line. The message can contain links and lists.
+- `dismissible` adds a close button. It hides the alert (`hidden`) and fires `ds-close`;
+  call `event.preventDefault()` to keep it.
+- `auto-dismiss="5"` hides an `info` or `success` alert after 5 seconds, e.g. "Settings
+  saved". The time stops while the pointer is over the alert, focus is inside it or the tab
+  is in the background. `danger` and `warning` alerts ignore it and stay until closed. Use
+  it only for messages the user doesn't need to read again.
+- Screen readers announce `danger` and `warning` alerts as soon as they appear, including
+  ones a Turbo Stream adds later. `info` and `success` alerts are polite: they're announced
+  when their text changes, not reliably when they're added. If a Turbo Stream adds them,
+  append them to a container that's already on the page with `aria-live="polite"`:
+
+```html
+<div id="flash" aria-live="polite"></div>
+```
+
+```ruby
+turbo_stream.append "flash", partial: "shared/flash", locals: { message: "Saved." }
+```
+
+### Error summary
+
+After a failed submit, list the problems above the form with `ds-error-summary`, each
+linking to its field. It takes focus when the page loads with it, so screen readers read
+it and keyboard users start there; its links move focus to the fields.
+
+```html
+<% if @user.errors.any? %>
+  <ds-error-summary>
+    <ul>
+      <% @user.errors.each do |error| %>
+        <% if error.attribute == :base %>
+          <li><%= error.full_message %></li>
+        <% else %>
+          <li><a href="#<%= field_id(:user, error.attribute) %>"><%= error.full_message %></a></li>
+        <% end %>
+      <% end %>
+    </ul>
+  </ds-error-summary>
+<% end %>
+```
+
+- Give each field the `id` the link points to: `id="<%= form.field_id(:email) %>"` on the
+  `ds-text-field`. The `:user` in `field_id(:user, …)` is the form's scope: the model's
+  param key, or the `scope:` you pass to `form_with` (e.g. for a form object).
+- Show the same messages on the fields too, with `error`.
+- Leave `autofocus` off the fields while the summary is shown, e.g.
+  `<%= "autofocus" if @user.errors.none? %>`. Both want focus, and after a Turbo
+  submission the field wins, so screen reader users don't hear the summary.
+- `heading` changes "There's a problem"; translate it for other languages. `no-focus` leaves
+  focus where it is.
 
 ## Events with Stimulus
 
@@ -112,9 +625,19 @@ export default class extends Controller {
 }
 ```
 
-- `ds-input`: `ds-text-field`, on every keystroke.
-- `ds-change`: `ds-text-field` (on blur or Enter) and `ds-tabs` (when a tab is selected).
-- `ds-close`: `ds-dialog`, after it closes.
+- `ds-input`: `ds-text-field` and `ds-otp-field`, on every keystroke.
+- `ds-change`: `ds-text-field` (on blur or Enter), `ds-otp-field` (on blur),
+  `ds-checkbox` (when checked or unchecked; `event.detail.checked`) and `ds-tabs` (when a
+  tab is selected).
+- `ds-complete`: `ds-otp-field`, when all digits are entered.
+- `ds-change` on `ds-password-checklist`: when the password becomes valid or invalid
+  (`event.detail.valid`).
+- `ds-ready`: `ds-resend-button`, when its countdown ends.
+- `ds-edit`: `ds-identifier-chip` without `href`, when the pencil is clicked.
+- `ds-close`: `ds-dialog`, after it closes; `ds-alert`, when its close button is clicked.
+
+`ds-text-field`, `ds-otp-field` and `ds-checkbox` also fire the native `input` and
+`change` events, so existing actions like `change->form#save` keep working.
 
 Each `ds-tab` needs `slot="nav"` to appear in the tab row. `value` on `ds-tabs` sets the
 selected tab; without it, the first tab is selected.
@@ -164,7 +687,7 @@ Escape, the close button and a backdrop click close the dialog by themselves.
 The dark theme follows the operating system. To force a theme, set it in your layout:
 
 ```html
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">  <!-- or "dark" -->
 ```
 
 To re-theme part of a page, override tokens in your CSS:
@@ -179,5 +702,52 @@ To re-theme part of a page, override tokens in your CSS:
 
 Rails renders the tags; the components draw themselves when the JavaScript has loaded.
 `tokens.css` keeps closed dialogs hidden and shows only the first tab panel until then,
-and reserves space for buttons and text fields to limit layout shift. Turbo-inserted
-content (Turbo Frames and Streams) is upgraded automatically.
+and reserves space for buttons, text fields, code fields, checkboxes and alerts to limit
+layout shift. Text you write inside a component is already visible: a checkbox's label,
+an alert's message, the identifier in `ds-identifier-chip`, the rules of
+`ds-password-checklist` as a plain list, and the list in `ds-error-summary`, in a red box.
+`ds-auth-card` keeps its content in a centred column, but the card itself and its `<h1>`
+(from `heading`) appear with the JavaScript, so until then the page's only title is in
+`<title>`. Turbo-inserted content (Turbo Frames and Streams) is upgraded automatically.
+
+Until then, a text field or code field is empty space: no label and no input. Without
+JavaScript, a form made of these components can't be used. On pages where the form is the point, like sign-in,
+keep the script loading early: `javascript_importmap_tags` (or your bundle's
+`javascript_include_tag`) in `<head>`, not lazy-loaded.
+
+## Content Security Policy
+
+The components work under a strict policy, without `'unsafe-inline'` or `'unsafe-eval'`:
+their styles are constructed stylesheets, not `<style>` tags or `style` attributes. A
+policy for the pages around them:
+
+```ruby
+# config/initializers/content_security_policy.rb
+Rails.application.configure do
+  config.content_security_policy do |policy|
+    policy.default_src :none
+    policy.script_src  :self
+    policy.style_src   :self
+    policy.img_src     :self, :data
+    policy.font_src    :self
+    policy.connect_src :self
+    policy.object_src  :none
+    policy.base_uri    :self
+    policy.form_action :self
+    policy.frame_ancestors :none
+  end
+
+  config.content_security_policy_nonce_generator = ->(_request) { SecureRandom.base64(16) }
+  config.content_security_policy_nonce_directives = %w[script-src style-src]
+end
+```
+
+- `javascript_importmap_tags` writes inline `<script>` tags. With the nonce generator set,
+  they carry the nonce.
+- Keep `<%= csp_meta_tag %>` in the layout: Turbo reads the nonce from it for its progress
+  bar's `<style>`.
+- `data:` in `img-src` is for `@tailwindcss/forms`, which draws the `<select>` arrow and
+  the checkbox tick as `data:` images. The components and the icon sprite don't need it.
+- Browsers without constructed stylesheets (Safari before 16.4) get `<style>` tags
+  instead. To support them, give Lit the nonce before the components load:
+  `<script nonce="<%= content_security_policy_nonce %>">window.litNonce = "<%= content_security_policy_nonce %>"</script>`.

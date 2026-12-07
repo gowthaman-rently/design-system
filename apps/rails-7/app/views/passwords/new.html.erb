@@ -1,0 +1,39 @@
+<% content_for :heading, "Choose a new password" %>
+<%= form_with model: @form, scope: :user, url: password_path, method: :patch, html: { class: "grid gap-4" } do |form| %>
+  <%= render "shared/error_summary", form_object: @form, form: form, fields: %i[password password_confirmation] %>
+
+  <ds-text-field
+    id="<%= form.field_id(:password) %>"
+    name="<%= form.field_name(:password) %>"
+    type="password"
+    label="New password"
+    autocomplete="new-password"
+    error="<%= field_error(@form, :password) %>"
+    password-toggle
+    required
+  ></ds-text-field>
+
+  <ds-password-checklist
+    for="<%= form.field_id(:password) %>"
+    confirm="<%= form.field_id(:password_confirmation) %>"
+  >
+    <ul>
+      <% PasswordRules::RULES.each do |rule| %>
+        <li data-pattern="<%= rule[:pattern].source %>"><%= rule[:message] %></li>
+      <% end %>
+      <li data-match>Passwords match</li>
+    </ul>
+  </ds-password-checklist>
+
+  <ds-text-field
+    id="<%= form.field_id(:password_confirmation) %>"
+    name="<%= form.field_name(:password_confirmation) %>"
+    type="password"
+    label="Confirm new password"
+    autocomplete="new-password"
+    error="<%= field_error(@form, :password_confirmation) %>"
+    required
+  ></ds-text-field>
+
+  <ds-button type="submit" full-width>Change password</ds-button>
+<% end %>

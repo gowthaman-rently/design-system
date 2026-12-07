@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:heading).presence || "Armor" %> | Armor demo</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "design-system-tokens", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <main>
+      <ds-auth-card heading="<%= content_for(:heading) %>">
+        <%= image_tag "logo.svg", alt: "Rently", height: 32, slot: "logo" %>
+        <div id="flash" aria-live="polite">
+          <% flash.each do |type, message| %>
+            <%= render "shared/flash", type: type, message: message %>
+          <% end %>
+        </div>
+        <%= yield %>
+        <ds-legal-footer
+          slot="footer"
+          privacy-href="<%= privacy_url %>"
+          terms-href="<%= terms_url %>"
+          target="_blank"
+        ></ds-legal-footer>
+      </ds-auth-card>
+    </main>
+  </body>
+</html>

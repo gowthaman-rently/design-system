@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { Button, Dialog, Tab, TabPanel, Tabs, TextField } from '@gowthaman-rently/design-system-lit/react'
+import { routes } from './auth/routes'
 import './showcase.css'
 
 const themes = ['system', 'light', 'dark'] as const
@@ -57,6 +58,28 @@ export function Showcase() {
           </Button>
         </div>
       </header>
+
+      <section aria-labelledby="auth-pages">
+        <h2 id="auth-pages">Sign-in pages</h2>
+        <p>
+          Whole pages built from the components. The forms use React 19 actions: Server Actions in
+          the Next.js app, functions in the browser in the Vite app.
+        </p>
+        <ul className="page-links">
+          <li>
+            <a className="ds-link" href={routes.signIn}>Sign in</a> (email, password, Google and Microsoft)
+          </li>
+          <li>
+            <a className="ds-link" href={routes.twoFactor}>Two-factor code</a>
+          </li>
+          <li>
+            <a className="ds-link" href={routes.newPassword}>New password</a>
+          </li>
+          <li>
+            <a className="ds-link" href={routes.createAccount}>Create an account</a> (error summary, select field)
+          </li>
+        </ul>
+      </section>
 
       <section aria-labelledby="buttons">
         <h2 id="buttons">Button</h2>
