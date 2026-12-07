@@ -1,6 +1,6 @@
 {
   "name": "@gowthaman-rently/design-system-lit",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Lit web components with React wrappers, design tokens and SSR support",
   "repository": {
     "type": "git",
@@ -26,11 +26,13 @@
       "types": "./dist/react/index.d.ts",
       "default": "./dist/react/index.js"
     },
+    "./bundle": "./dist/bundle/design-system-lit.js",
+    "./icons/*": "./dist/icons/*",
     "./tokens.css": "./tokens.css"
   },
   "scripts": {
     "dev": "tsc --watch",
-    "build": "tsc && cem analyze",
+    "build": "tsc && node scripts/build-icons.mjs && vite build -c vite.bundle.config.ts && cem analyze",
     "typecheck": "tsc --noEmit && tsc -p stories",
     "storybook": "cem analyze && storybook dev --port 6006",
     "build-storybook": "cem analyze && storybook build"
@@ -50,13 +52,13 @@
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "^0.11.0",
-    "@storybook/addon-a11y": "^10.6.7",
-    "@storybook/addon-docs": "^10.6.7",
-    "@storybook/addon-themes": "^10.6.7",
-    "@storybook/web-components-vite": "^10.6.7",
+    "@storybook/addon-a11y": "^11.0.2",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/addon-themes": "^11.0.2",
+    "@storybook/web-components-vite": "^11.0.2",
     "@types/react": "^19.3.0",
     "react": "^19.3.1",
-    "storybook": "^10.6.7",
+    "storybook": "^11.0.2",
     "typescript": "~7.0.2",
     "vite": "^8.3.8"
   }

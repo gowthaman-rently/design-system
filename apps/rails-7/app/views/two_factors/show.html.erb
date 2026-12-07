@@ -1,0 +1,28 @@
+<% content_for :heading, "Verify it's you" %>
+<%= form_with model: @form, scope: :two_factor, url: two_factor_path, html: { class: "grid gap-4" } do |form| %>
+  <ds-otp-field
+    id="<%= form.field_id(:code) %>"
+    label="Verification code"
+    name="<%= form.field_name(:code) %>"
+    hint="Enter the 6-digit code we sent to your phone (demo: 123456)."
+    error="<%= field_error(@form, :code) %>"
+    data-controller="otp"
+    data-action="ds-complete->otp#submit"
+    autofocus
+    required
+  ></ds-otp-field>
+
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <input type="hidden" name="<%= form.field_name(:trust_device) %>" value="0" autocomplete="off">
+    <ds-checkbox name="<%= form.field_name(:trust_device) %>" value="1" <%= "checked" if @form.trust_device %>>
+      Trust this device for 30 days
+    </ds-checkbox>
+    <ds-resend-button id="resend" form="resend-code" type="submit" seconds="<%= @seconds_until_resend %>">
+      Resend code
+    </ds-resend-button>
+  </div>
+
+  <ds-button type="submit" full-width>Verify</ds-button>
+<% end %>
+
+<%= form_with url: resend_two_factor_path, id: "resend-code" do %><% end %>

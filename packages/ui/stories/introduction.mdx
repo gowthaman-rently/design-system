@@ -29,12 +29,27 @@ npm install @gowthaman-rently/design-system-lit
 
 ## Components
 
-- [Button](?path=/docs/components-button--docs): `ds-button`. Variants, sizes, loading state, icons; submits and resets forms.
+- [Alert](?path=/docs/components-alert--docs): `ds-alert`. Info, success, warning and error messages, e.g. flash messages; announced to screen readers; can hide itself after a few seconds.
+- [AuthCard](?path=/docs/components-authcard--docs): `ds-auth-card`. Page layout for sign-in and account pages: logo, heading, content, footer; full screen on phones.
+- [Button](?path=/docs/components-button--docs): `ds-button`. Variants (including `link`), sizes, full width, loading state, icons; submits and resets forms.
+- [Checkbox](?path=/docs/components-checkbox--docs): `ds-checkbox`. Labels with links, hint, errors, `required`; works in native forms.
+- [ErrorSummary](?path=/docs/components-errorsummary--docs): `ds-error-summary`. The problems after a failed submit, linking to their fields; takes focus.
+- [Field](?path=/docs/components-field--docs): `ds-field` and `ds-input` classes. Label, hint and error around a native `<select>` or `<textarea>`.
+- [Icon](?path=/docs/components-icon--docs): `ds-icon`. Built-in icons in the text color, plus the Google and Microsoft logos.
+- [IdentifierChip](?path=/docs/components-identifierchip--docs): `ds-identifier-chip`. The email from an earlier step, with a pencil to change it.
+- [LegalFooter](?path=/docs/components-legalfooter--docs): `ds-legal-footer`. Privacy Policy and Terms links.
+- [Links](?path=/docs/components-links--docs): `ds-link` classes for links in your own HTML.
+- [OtpField](?path=/docs/components-otpfield--docs): `ds-otp-field`. One-time codes: a box per digit (or one plain box), paste and SMS autofill; works in native forms.
+- [PasswordChecklist](?path=/docs/components-passwordchecklist--docs): `ds-password-checklist`. Password rules ticked off as you type; blocks submit until they're met.
+- [ResendButton](?path=/docs/components-resendbutton--docs): `ds-resend-button`. A button that waits for a countdown, e.g. "Resend code".
+- [SsoButton](?path=/docs/components-ssobutton--docs): `ds-sso-button`. "Continue with Google / Microsoft" buttons with the provider's logo.
 - [TextField](?path=/docs/components-textfield--docs): `ds-text-field`. Label, hint, errors and validation; works in native forms.
 - [Dialog](?path=/docs/components-dialog--docs): `ds-dialog`. Modal with focus handling, Escape and backdrop click to close.
 - [Tabs](?path=/docs/components-tabs--docs): `ds-tabs`, `ds-tab` and `ds-tab-panel`. Rich tab labels, keyboard navigation, right-to-left support.
 
 Each component's **Docs** page lists its properties, events, slots and CSS parts.
+[Examples / Auth pages](?path=/docs/examples-auth-pages--docs) puts them together into
+sign-in, two-factor and new-password pages.
 
 ## What you get
 
@@ -42,7 +57,7 @@ Each component's **Docs** page lists its properties, events, slots and CSS parts
 - **Accessible.** Keyboard support, focus management and ARIA roles, checked with axe in light and dark themes.
 - **Themeable.** Colors, spacing, radii and motion come from `--ds-*` design tokens, with light and dark themes.
 - **Customizable.** Override tokens on any element, or restyle a component's insides with `::part()`.
-- **Native forms.** `ds-text-field` and `ds-button type="submit"` take part in forms like native inputs: `FormData`, reset and validation.
+- **Native forms.** `ds-text-field`, `ds-checkbox`, `ds-otp-field` and `ds-button type="submit"` take part in forms like native inputs: `FormData`, reset and validation.
 - **Server-rendered in Next.js.** Components arrive styled in the HTML, before JavaScript loads.
 
 ## Theming
@@ -53,10 +68,11 @@ Load the tokens once per app:
 import '@gowthaman-rently/design-system-lit/tokens.css'
 ```
 
-The dark theme follows the operating system. To force a theme, set it on `<html>`:
+The dark theme follows the operating system. To force a theme, set it on `<html>`. If your
+app has no dark mode, set `light`, or the components turn dark on devices set to dark mode:
 
 ```html
-<html data-theme="dark">
+<html data-theme="light">  <!-- or "dark" -->
 ```
 
 Re-theme any area by overriding tokens, and restyle internals with CSS parts:

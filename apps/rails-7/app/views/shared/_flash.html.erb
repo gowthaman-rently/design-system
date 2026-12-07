@@ -1,0 +1,5 @@
+<%# Notices auto-dismiss; danger alerts stay until closed. %>
+<% variant = flash_variant(type) %>
+<ds-alert variant="<%= variant %>"<%= " auto-dismiss=5".html_safe if variant == "success" %>>
+  <%= message %>
+</ds-alert>

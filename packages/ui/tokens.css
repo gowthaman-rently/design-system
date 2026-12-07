@@ -13,6 +13,7 @@
   --ds-font-size-sm: 0.875rem;
   --ds-font-size-md: 1rem;
   --ds-font-size-lg: 1.25rem;
+  --ds-font-size-xl: 1.5rem;
   --ds-font-weight-medium: 500;
   --ds-font-weight-bold: 600;
 
@@ -50,9 +51,24 @@
   --ds-color-danger-hover: #b91c1c;
   --ds-color-danger-text: #b91c1c;
   --ds-color-on-danger: #ffffff;
+  --ds-color-danger-subtle: #fef2f2;
+  --ds-color-danger-border: #fca5a5;
+  /* Status colors: -subtle for backgrounds, -border, -text for text and icons (4.5:1 on -subtle) */
+  --ds-color-info-subtle: #eff6ff;
+  --ds-color-info-border: #93c5fd;
+  --ds-color-info-text: #1d4ed8;
+  --ds-color-success-subtle: #f0fdf4;
+  --ds-color-success-border: #86efac;
+  --ds-color-success-text: #15803d;
+  --ds-color-warning-subtle: #fffbeb;
+  --ds-color-warning-border: #fcd34d;
+  --ds-color-warning-text: #b45309;
+  --ds-color-link: #4f46e5;
+  --ds-color-link-hover: #3730a3;
   --ds-color-focus-ring: #2563eb;
   --ds-color-backdrop: rgb(17 24 39 / 0.6);
   --ds-shadow-dialog: 0 20px 25px -5px rgb(0 0 0 / 0.2), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --ds-shadow-card: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 }
 
 /* Colors: dark (forced) */
@@ -73,8 +89,22 @@
   --ds-color-danger-hover: #fca5a5;
   --ds-color-danger-text: #fca5a5;
   --ds-color-on-danger: #030712;
+  --ds-color-danger-subtle: #450a0a;
+  --ds-color-danger-border: #991b1b;
+  --ds-color-info-subtle: #172554;
+  --ds-color-info-border: #1e40af;
+  --ds-color-info-text: #93c5fd;
+  --ds-color-success-subtle: #052e16;
+  --ds-color-success-border: #166534;
+  --ds-color-success-text: #86efac;
+  --ds-color-warning-subtle: #451a03;
+  --ds-color-warning-border: #92400e;
+  --ds-color-warning-text: #fcd34d;
+  --ds-color-link: #a5b4fc;
+  --ds-color-link-hover: #c7d2fe;
   --ds-color-focus-ring: #93c5fd;
   --ds-color-backdrop: rgb(0 0 0 / 0.7);
+  --ds-shadow-card: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
 }
 
 /* Colors: dark (from the OS, unless light is forced) */
@@ -96,9 +126,188 @@
     --ds-color-danger-hover: #fca5a5;
     --ds-color-danger-text: #fca5a5;
     --ds-color-on-danger: #030712;
+    --ds-color-danger-subtle: #450a0a;
+    --ds-color-danger-border: #991b1b;
+    --ds-color-info-subtle: #172554;
+    --ds-color-info-border: #1e40af;
+    --ds-color-info-text: #93c5fd;
+    --ds-color-success-subtle: #052e16;
+    --ds-color-success-border: #166534;
+    --ds-color-success-text: #86efac;
+    --ds-color-warning-subtle: #451a03;
+    --ds-color-warning-border: #92400e;
+    --ds-color-warning-text: #fcd34d;
+    --ds-color-link: #a5b4fc;
+    --ds-color-link-hover: #c7d2fe;
     --ds-color-focus-ring: #93c5fd;
     --ds-color-backdrop: rgb(0 0 0 / 0.7);
+    --ds-shadow-card: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
   }
+}
+
+/*
+ * <ds-text-field type="email"> has a `type` attribute, so page CSS written for native
+ * inputs, like @tailwindcss/forms' [type='email'] { border: … }, also matches it and draws a
+ * second box around the whole component. Undo those styles on the host. The selectors are
+ * just specific enough to beat [type='…'] and [type='…']:focus.
+ */
+ds-text-field[type],
+ds-text-field[type]:focus {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/*
+ * Link styles, for links in your own HTML: page text, alert messages, checkbox labels.
+ *   <a class="ds-link" href="…">Forgot password?</a>           a link on its own
+ *   <a class="ds-link ds-link--muted" href="…">Need help?</a>   secondary, in the muted text color: always underlined
+ *   <a class="ds-link ds-link--inline" href="…">Terms</a>       in a sentence: always underlined
+ * A plain `ds-link` isn't underlined, so don't use it inside a sentence: its color alone
+ * doesn't set it apart enough from the text around it.
+ * A class is more specific than Tailwind Preflight's `a { color: inherit; text-decoration: inherit }`.
+ */
+.ds-link {
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-color-link);
+  font-weight: var(--ds-font-weight-medium);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+.ds-link:hover {
+  color: var(--ds-color-link-hover);
+  text-decoration: underline;
+}
+.ds-link:focus-visible {
+  outline: 2px solid var(--ds-color-focus-ring);
+  outline-offset: 2px;
+}
+.ds-link--muted {
+  color: var(--ds-color-text-muted);
+  font-weight: inherit;
+  text-decoration: underline;
+}
+.ds-link--muted:hover {
+  color: var(--ds-color-text);
+}
+.ds-link--inline {
+  font-weight: inherit;
+  text-decoration: underline;
+}
+
+/*
+ * Field wrapper, for a native control the components don't cover, e.g. a <select>. It
+ * looks like ds-text-field: label, control, hint, error.
+ *   <div class="ds-field">
+ *     <label class="ds-field__label" for="state">State<span class="ds-field__required" aria-hidden="true"> *</span></label>
+ *     <select class="ds-input" id="state" name="state" required aria-describedby="state-hint state-error" aria-invalid="true">…</select>
+ *     <p class="ds-field__hint" id="state-hint">Where the property is.</p>
+ *     <p class="ds-field__error" id="state-error">Choose a state</p>
+ *   </div>
+ * Link the hint and error to the control with aria-describedby, and set aria-invalid="true"
+ * while there's an error. React: the Field component does this for you.
+ * These are classes, not a component: a <label> and aria-describedby can't point into or
+ * out of a component's shadow DOM.
+ */
+.ds-field {
+  display: grid;
+  gap: var(--ds-space-1);
+  font-family: var(--ds-font-family);
+}
+.ds-field__label {
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-medium);
+}
+.ds-field__required,
+.ds-field__error {
+  color: var(--ds-color-danger-text);
+}
+.ds-field__hint,
+.ds-field__error {
+  margin: 0;
+  font-size: var(--ds-font-size-sm);
+}
+.ds-field__hint {
+  color: var(--ds-color-text-muted);
+}
+/* An empty error can be a live region waiting for a message: keep it, but take back its gap. */
+.ds-field__error:empty {
+  margin-block-start: calc(-1 * var(--ds-space-1));
+}
+/*
+ * A native <input>, <select> or <textarea> that looks like ds-text-field. Element plus class
+ * is more specific than @tailwindcss/forms' [type='text'] and select rules.
+ */
+:is(input, select, textarea).ds-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--ds-control-height-md);
+  padding-block: 0;
+  padding-inline-start: var(--ds-space-3);
+  border: 1px solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-md);
+  background-color: var(--ds-color-surface);
+  box-shadow: none;
+  color: var(--ds-color-text);
+  font: inherit;
+  /* 16px or more, or iOS zooms in on focus. */
+  font-size: var(--ds-font-size-md);
+}
+/* Not on <select>: its end padding is left to the browser or @tailwindcss/forms, for the arrow. */
+:is(input, textarea).ds-input {
+  padding-inline-end: var(--ds-space-3);
+}
+textarea.ds-input {
+  padding-block: var(--ds-space-2);
+}
+:is(input, select, textarea).ds-input:focus {
+  border-color: var(--ds-color-focus-ring);
+  box-shadow: none;
+  outline: none;
+}
+:is(input, select, textarea).ds-input:focus-visible {
+  outline: 2px solid var(--ds-color-focus-ring);
+  outline-offset: 0;
+}
+:is(input, select, textarea).ds-input[aria-invalid='true'] {
+  border-color: var(--ds-color-danger-text);
+}
+:is(input, select, textarea).ds-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/*
+ * ds-error-summary's list is your own HTML. Links in the error color, always underlined;
+ * no bullets. More specific than Tailwind Preflight's `a` and `ul` rules.
+ */
+ds-error-summary :is(ul, ol) {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+ds-error-summary a {
+  color: var(--ds-color-danger-text);
+  font-weight: var(--ds-font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+ds-error-summary a:hover {
+  color: var(--ds-color-text);
+}
+ds-error-summary a:focus-visible {
+  border-radius: var(--ds-radius-sm);
+  outline: 2px solid var(--ds-color-focus-ring);
+  outline-offset: 2px;
 }
 
 /*
@@ -112,11 +321,79 @@ ds-dialog:not(:defined) {
 ds-tabs:not(:defined):not(:has(> ds-tab-panel[active])) > ds-tab-panel:not(:first-of-type) {
   display: none;
 }
-ds-button:not(:defined) {
+ds-button:not(:defined),
+ds-sso-button:not(:defined) {
   display: inline-block;
   min-height: var(--ds-control-height-md);
+}
+ds-resend-button:not(:defined) {
+  display: inline-block;
+  min-height: 1.5rem;
+}
+:is(ds-button, ds-sso-button, ds-resend-button)[full-width]:not(:defined) {
+  display: block;
+}
+ds-icon:not(:defined) {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
 }
 ds-text-field:not(:defined) {
   display: block;
   min-height: 4.25rem;
+}
+ds-otp-field:not(:defined) {
+  display: block;
+  min-height: 4.625rem;
+}
+/* Checkbox and alert: their text is already on the page; leave room for the box or icon. */
+ds-checkbox:not(:defined) {
+  display: block;
+  min-height: 1.5rem;
+  padding-inline-start: calc(1.125rem + var(--ds-space-2));
+}
+/* Auth card: the content is already on the page; keep it in a centred column. */
+ds-auth-card:not(:defined) {
+  display: block;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: var(--ds-space-6) var(--ds-space-4);
+}
+ds-legal-footer:not(:defined) {
+  display: block;
+  min-height: 1.5rem;
+}
+ds-identifier-chip:not(:defined) {
+  display: block;
+  min-height: 2.375rem;
+  overflow-wrap: anywhere;
+}
+/* Password checklist: its rules list shows as a plain list until then. */
+ds-password-checklist:not(:defined) {
+  display: block;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+ds-password-checklist:not(:defined) ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+/* Error summary: the list is already on the page; show it in the summary's box. */
+ds-error-summary:not(:defined) {
+  display: block;
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-color-danger-border);
+  border-inline-start: 4px solid var(--ds-color-danger-text);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-danger-subtle);
+  font-size: var(--ds-font-size-sm);
+  line-height: 1.5;
+}
+ds-alert:not(:defined) {
+  display: block;
+  padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-3) calc(var(--ds-space-4) + 1.25rem + var(--ds-space-3));
+  border: 1px solid transparent;
+  font-size: var(--ds-font-size-sm);
+  line-height: 1.5;
 }

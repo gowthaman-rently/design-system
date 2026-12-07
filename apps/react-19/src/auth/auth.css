@@ -1,0 +1,54 @@
+/* Layout inside the auth card (not part of the design system). The same file is in both apps. */
+.auth-stack {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.auth-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2) var(--ds-space-4);
+}
+
+.auth-note {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+  text-align: center;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--ds-color-border);
+}
+
+.auth-forgot {
+  justify-self: start;
+  font-size: var(--ds-font-size-sm);
+}
+
+/* How to get through the demo. */
+.auth-demo {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px dashed var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+.auth-demo code {
+  font-family: ui-monospace, monospace;
+  color: var(--ds-color-text);
+}

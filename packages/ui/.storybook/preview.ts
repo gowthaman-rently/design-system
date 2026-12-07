@@ -1,12 +1,7 @@
 import { withThemeByDataAttribute } from '@storybook/addon-themes'
-import { setCustomElementsManifest, type Preview } from '@storybook/web-components-vite'
-import manifest from '../custom-elements.json'
+import { type Preview } from '@storybook/web-components-vite'
 import '../tokens.css'
 import './preview.css'
-
-// The docs tables (properties, events, slots, CSS parts) come from the JSDoc in
-// src/, via custom-elements.json, which `cem analyze` generates.
-setCustomElementsManifest(manifest)
 
 const preview: Preview = {
   tags: ['autodocs'],
@@ -32,9 +27,6 @@ const preview: Preview = {
   ],
   parameters: {
     controls: { expanded: true },
-    options: {
-      storySort: { order: ['Introduction', 'Guides', ['React and Next.js', 'Rails'], 'Components'] },
-    },
   },
 }
 

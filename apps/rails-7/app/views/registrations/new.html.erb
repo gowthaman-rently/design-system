@@ -1,0 +1,82 @@
+<% content_for :heading, "Create your account" %>
+<%= form_with model: @form, scope: :user, url: registration_path, html: { novalidate: true, class: "grid gap-4" } do |form| %>
+  <%= render "shared/error_summary", form_object: @form, form: form, fields: %i[first_name last_name email state terms] %>
+
+  <ds-text-field
+    id="<%= form.field_id(:first_name) %>"
+    label="First name"
+    name="<%= form.field_name(:first_name) %>"
+    value="<%= @form.first_name %>"
+    error="<%= field_error(@form, :first_name) %>"
+    autocomplete="given-name"
+    required
+  ></ds-text-field>
+
+  <ds-text-field
+    id="<%= form.field_id(:last_name) %>"
+    label="Last name"
+    name="<%= form.field_name(:last_name) %>"
+    value="<%= @form.last_name %>"
+    error="<%= field_error(@form, :last_name) %>"
+    autocomplete="family-name"
+    required
+  ></ds-text-field>
+
+  <ds-text-field
+    id="<%= form.field_id(:email) %>"
+    label="Email"
+    type="email"
+    name="<%= form.field_name(:email) %>"
+    value="<%= @form.email %>"
+    error="<%= field_error(@form, :email) %>"
+    autocomplete="email"
+    required
+  ></ds-text-field>
+
+  <% state_error = field_error(@form, :state) %>
+  <div class="ds-field">
+    <label class="ds-field__label" for="<%= form.field_id(:state) %>">State<span class="ds-field__required" aria-hidden="true"> *</span></label>
+    <select
+      class="ds-input"
+      id="<%= form.field_id(:state) %>"
+      name="<%= form.field_name(:state) %>"
+      required
+      autocomplete="address-level1"
+      aria-describedby="<%= form.field_id(:state) %>_hint<%= " #{form.field_id(:state)}_error" if state_error %>"
+      <%= 'aria-invalid="true"'.html_safe if state_error %>
+    >
+      <option value="">Choose a state</option>
+      <%= options_for_select(Demo::STATES.invert.to_a, @form.state) %>
+    </select>
+    <p class="ds-field__hint" id="<%= form.field_id(:state) %>_hint">Where the property is.</p>
+    <% if state_error %>
+      <p class="ds-field__error" id="<%= form.field_id(:state) %>_error"><%= state_error %></p>
+    <% end %>
+  </div>
+
+  <input type="hidden" name="<%= form.field_name(:sms_consent) %>" value="0" autocomplete="off">
+  <ds-checkbox
+    id="<%= form.field_id(:sms_consent) %>"
+    name="<%= form.field_name(:sms_consent) %>"
+    value="1"
+    hint="Message and data rates may apply."
+    <%= "checked" if @form.sms_consent %>
+  >Text me about my account</ds-checkbox>
+
+  <input type="hidden" name="<%= form.field_name(:terms) %>" value="0" autocomplete="off">
+  <ds-checkbox
+    id="<%= form.field_id(:terms) %>"
+    name="<%= form.field_name(:terms) %>"
+    value="1"
+    error="<%= field_error(@form, :terms) %>"
+    required
+    <%= "checked" if @form.terms %>
+  >
+    I agree to the <%= link_to "Terms of Service", terms_path, class: "ds-link ds-link--inline", target: "_blank" %>
+    and <%= link_to "Privacy Policy", privacy_path, class: "ds-link ds-link--inline", target: "_blank" %>
+  </ds-checkbox>
+
+  <ds-button type="submit" full-width>Create account</ds-button>
+<% end %>
+
+<p>Already have an account? <%= link_to "Sign in", new_session_path, class: "ds-link" %></p>

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Vendors the design system's build output into this app, as Armor does (no npm).
+# Run from anywhere. Needs packages/ui built first: pnpm --filter design-system-lit build
+set -euo pipefail
+
+app="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ui="${DESIGN_SYSTEM_DIR:-$app/../../packages/ui}"
+
+for f in dist/bundle/design-system-lit.js dist/icons/sprite.svg tokens.css; do
+  [ -f "$ui/$f" ] || { echo "Missing $ui/$f. Build packages/ui first." >&2; exit 1; }
+done
+
+mkdir -p "$app/vendor/javascript" "$app/app/assets/images" "$app/app/assets/stylesheets"
+cp "$ui/dist/bundle/design-system-lit.js" "$app/vendor/javascript/design-system-lit.js"
+cp "$ui/dist/icons/sprite.svg"            "$app/app/assets/images/sprite.svg"
+cp "$ui/tokens.css"                       "$app/app/assets/stylesheets/design-system-tokens.css"
+echo "Synced design-system-lit.js, sprite.svg and design-system-tokens.css from $ui"

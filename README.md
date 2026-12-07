@@ -14,14 +14,18 @@ design-system-poc/
 │       ├── .storybook/     Storybook config
 │       └── tokens.css      design tokens (colors, spacing, light/dark themes)
 ├── apps/
-│   ├── react-19/           @design-system-poc/react-19: Vite + React 19 demo
-│   └── next-16/            @design-system-poc/next-16: Next.js 16 demo (server-rendered)
+│   ├── react-19/           @design-system-poc/react-19: Vite + React 19 demo (showcase, sign-in pages)
+│   ├── next-16/            @design-system-poc/next-16: Next.js 16 demo (server-rendered; sign-in pages with Server Actions)
+│   └── rails-7/            Rails 7 + importmap test app (sign-in pages; not a pnpm package)
 ├── .github/workflows/      CI: Storybook to GitHub Pages, package publishing
 ├── pnpm-workspace.yaml     workspace packages + install-script approvals
 └── tsconfig.base.json      TypeScript settings shared by the ui package
 ```
 
-Both apps show the same showcase page that exercises every component.
+The React and Next.js apps show the same showcase page that exercises every component,
+and the same sign-in pages. The Rails app builds the sign-in pages the way a Rails app
+without a JavaScript bundler would, from the single-file bundle; it needs Ruby, and its
+README says how to run it.
 
 ## Requirements
 
@@ -68,13 +72,15 @@ To run any other script in one package: `pnpm --filter <name> <script>`, for exa
 - **The apps use the built output** (`dist/`) like any outside app would. That's why
   `pnpm dev:ui` must be running, or `pnpm --filter design-system-lit build` must have been run, while you
   work on the apps.
-- **The package has three entry points:**
+- **The package has these entry points:**
 
   | Import                             | Gives you                                                      |
   | ---------------------------------- | -------------------------------------------------------------- |
   | `@gowthaman-rently/design-system-lit`            | The custom elements (`<ds-button>`, …), for any framework      |
   | `@gowthaman-rently/design-system-lit/react`      | React components (`<Button>`, …); also registers the elements  |
-  | `@gowthaman-rently/design-system-lit/tokens.css` | Design tokens; import once per app                             |
+  | `@gowthaman-rently/design-system-lit/tokens.css` | Design tokens and CSS classes (links, fields); import once per app |
+  | `@gowthaman-rently/design-system-lit/bundle`     | Every element in one file, Lit included, for apps without a bundler |
+  | `@gowthaman-rently/design-system-lit/icons/*`    | The icons as SVG files, and `sprite.svg`                       |
 
 - **`custom-elements.json`** describes every component (properties, events, slots, CSS
   parts). It is generated from the JSDoc in `src/` by `cem analyze` during the build, and
@@ -132,11 +138,9 @@ Any app with a bundler (Vite, webpack, …) can use the elements directly:
 | Element                         | React                | Highlights                                                                    |
 | ------------------------------- | -------------------- | ----------------------------------------------------------------------------- |
 | `<ds-button>`                   | `Button`             | 4 variants, 3 sizes, disabled and loading states, prefix/suffix slots, submits and resets forms |
-| `<ds-text-field>`               | `TextField`          | Label, hint and error text; works in native forms (`FormData`, reset, `required`/`email` validation) |
+| `<ds-text-field>`               | `TextField`          | Label, hint and error text; prefix/suffix slots; password toggle; works in native forms (`FormData`, reset, Enter submits, constraint validation, `setCustomValidity`) |
 | `<ds-dialog>`                   | `Dialog`             | Modal built on the native `<dialog>`: focus moves in and back out, Escape and backdrop click close it |
 | `<ds-tabs>` + `<ds-tab>` + `<ds-tab-panel>` | `Tabs` + `Tab` + `TabPanel` | Tab labels can hold icons or badges; arrow keys, Home/End, mirrored in right-to-left layouts |
-
-`<my-element>` is the example component from the original Vite template.
 
 During development, every component was checked in both apps with axe (no violations in
 light or dark theme), keyboard-only use and right-to-left layouts. There are no automated
@@ -146,7 +150,7 @@ tests in the repository yet. Full API docs are in Storybook.
 
 - `tokens.css` defines every `--ds-*` variable, with a light and a dark theme.
 - The dark theme follows the OS setting. Force a theme with `<html data-theme="dark">` or
-  `<html data-theme="light">`.
+  `<html data-theme="light">`. Apps without a dark mode should set `data-theme="light"`.
 - Re-theme any part of a page by overriding tokens on an ancestor element:
 
   ```css

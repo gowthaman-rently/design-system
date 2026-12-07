@@ -1,0 +1,27 @@
+<% content_for :heading, "Sign in" %>
+<%= form_with model: @form, scope: :user, url: session_email_path, html: { class: "grid gap-4" } do |form| %>
+  <%= render "shared/error_summary", form_object: @form, form: form, fields: [:email] %>
+
+  <ds-text-field
+    id="<%= form.field_id(:email) %>"
+    label="Email"
+    type="email"
+    name="<%= form.field_name(:email) %>"
+    value="<%= @form.email %>"
+    error="<%= field_error(@form, :email) %>"
+    autocomplete="username"
+    <%= "autofocus" unless @form.errors.any? %>
+    required
+  ></ds-text-field>
+
+  <ds-button type="submit" full-width>Continue</ds-button>
+<% end %>
+
+<%= form_with url: omniauth_authorize_path(:google_oauth2), method: :post, data: { turbo: false } do %>
+  <ds-sso-button provider="google" type="submit" full-width>Continue with Google</ds-sso-button>
+<% end %>
+<%= form_with url: omniauth_authorize_path(:microsoft_graph), method: :post, data: { turbo: false } do %>
+  <ds-sso-button provider="microsoft" type="submit" full-width>Continue with Microsoft</ds-sso-button>
+<% end %>
+
+<p>New here? <%= link_to "Create one", new_registration_path, class: "ds-link" %></p>
