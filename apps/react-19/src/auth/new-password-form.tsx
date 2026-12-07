@@ -3,7 +3,7 @@
 // A new password, with the rules ticked off as the user types. The checklist also blocks the
 // submit until the rules are met; the action checks them again. Same file in both apps.
 import { useActionState } from 'react'
-import { Alert, Button, PasswordChecklist, TextField } from '@gowthaman-rently/design-system-lit/react'
+import { Alert, Button, PasswordChecklist, TextField } from '@gowthaman-rently/design-system/react'
 import { changePassword } from './actions'
 import { errorFor, newPasswordStart, passwordRules } from './logic'
 import { routes } from './routes'

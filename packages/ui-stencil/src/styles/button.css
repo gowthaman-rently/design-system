@@ -1,0 +1,116 @@
+/* Shared by ds-button, ds-sso-button and ds-resend-button (see src/utils/button-base.tsx). */
+:host {
+  display: inline-block;
+}
+:host([full-width]) {
+  display: block;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  width: 100%;
+  height: var(--ds-control-height-md);
+  padding-inline: var(--ds-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-md);
+  font: inherit;
+  font-size: var(--ds-font-size-md);
+  font-weight: var(--ds-font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--ds-duration);
+  transition-timing-function: var(--ds-easing);
+}
+
+.sm {
+  height: var(--ds-control-height-sm);
+  padding-inline: var(--ds-space-3);
+  font-size: var(--ds-font-size-sm);
+}
+.lg {
+  height: var(--ds-control-height-lg);
+  padding-inline: var(--ds-space-6);
+  font-size: var(--ds-font-size-lg);
+}
+
+.primary {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+}
+.primary:hover:enabled {
+  background: var(--ds-color-primary-hover);
+}
+.secondary {
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  border-color: var(--ds-color-border-strong);
+}
+.secondary:hover:enabled {
+  background: var(--ds-color-surface-raised);
+}
+.ghost {
+  background: transparent;
+  color: var(--ds-color-primary);
+}
+.ghost:hover:enabled {
+  background: var(--ds-color-primary-subtle);
+}
+.danger {
+  background: var(--ds-color-danger);
+  color: var(--ds-color-on-danger);
+}
+.danger:hover:enabled {
+  background: var(--ds-color-danger-hover);
+}
+
+.link {
+  height: auto;
+  min-height: 1.5rem;
+  padding-inline: 0;
+  background: transparent;
+  color: var(--ds-color-link);
+  white-space: normal;
+}
+.link:hover:enabled:not([aria-disabled='true']) {
+  color: var(--ds-color-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.button:disabled,
+.button[aria-disabled='true']:not([aria-busy='true']) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+:host([loading]) .button {
+  cursor: progress;
+}
+
+.spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (forced-colors: active) {
+  .button {
+    border-color: ButtonText;
+  }
+  .button:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

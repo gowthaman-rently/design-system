@@ -5,7 +5,7 @@
 // their labels, and a checklist that appears when the password field gets focus.
 // Same file in both apps.
 import { useActionState } from 'react'
-import { Button, Checkbox, Field, PasswordChecklist, TextField } from '@gowthaman-rently/design-system-lit/react'
+import { Button, Checkbox, Field, PasswordChecklist, TextField } from '@gowthaman-rently/design-system/react'
 import { createAccount } from './actions'
 import { createAccountStart, errorFor, passwordRules, usStates } from './logic'
 import { Errors } from './shared'

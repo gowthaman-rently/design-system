@@ -9,7 +9,7 @@
 /config/master.key
 /.bundle
 
-# Copied from packages/ui by bin/sync-design-system; run it after building the package.
-/vendor/javascript/design-system-lit.js
+# Copied from packages/ui-stencil by bin/sync-design-system; run it after building the package.
+/vendor/javascript/design-system.js
 /app/assets/stylesheets/design-system-tokens.css
 /app/assets/images/sprite.svg

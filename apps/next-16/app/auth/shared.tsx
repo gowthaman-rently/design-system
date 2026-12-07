@@ -1,6 +1,6 @@
 // Pieces every auth page uses. No hooks, so the Next.js app can render them on the server.
 // This file is the same in both apps.
-import { ErrorSummary, LegalFooter } from '@gowthaman-rently/design-system-lit/react'
+import { ErrorSummary, LegalFooter } from '@gowthaman-rently/design-system/react'
 import type { FieldError } from './logic'
 import './auth.css'
 

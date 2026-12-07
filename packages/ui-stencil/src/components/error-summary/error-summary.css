@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+
+.summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-color-danger-border);
+  border-inline-start-width: 4px;
+  border-inline-start-color: var(--ds-color-danger-text);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-danger-subtle);
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-sm);
+  line-height: 1.5;
+}
+.summary:focus {
+  outline: none;
+}
+.summary:focus-visible {
+  outline: 2px solid var(--ds-color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* One line of the heading high, so the icon stays centred on it. */
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: calc(var(--ds-font-size-md) * 1.5);
+  color: var(--ds-color-danger-text);
+}
+.icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.content {
+  display: grid;
+  flex: 1;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+.heading {
+  margin: 0;
+  font-size: var(--ds-font-size-md);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: 1.5;
+}
+
+@media (forced-colors: active) {
+  .summary {
+    border-color: CanvasText;
+  }
+}

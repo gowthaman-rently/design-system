@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Vendors the design system's build output into this app, as Armor does (no npm).
-# Run from anywhere. Needs packages/ui built first: pnpm --filter design-system-lit build
+# Run from anywhere. Needs packages/ui-stencil built first: pnpm --filter @gowthaman-rently/design-system build
 set -euo pipefail
 
 app="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ui="${DESIGN_SYSTEM_DIR:-$app/../../packages/ui}"
+ui="${DESIGN_SYSTEM_DIR:-$app/../../packages/ui-stencil}"
 
-for f in dist/bundle/design-system-lit.js dist/icons/sprite.svg tokens.css; do
-  [ -f "$ui/$f" ] || { echo "Missing $ui/$f. Build packages/ui first." >&2; exit 1; }
+for f in dist/bundle/design-system.js dist/icons/sprite.svg tokens.css; do
+  [ -f "$ui/$f" ] || { echo "Missing $ui/$f. Build packages/ui-stencil first." >&2; exit 1; }
 done
 
 mkdir -p "$app/vendor/javascript" "$app/app/assets/images" "$app/app/assets/stylesheets"
-cp "$ui/dist/bundle/design-system-lit.js" "$app/vendor/javascript/design-system-lit.js"
+cp "$ui/dist/bundle/design-system.js" "$app/vendor/javascript/design-system.js"
 cp "$ui/dist/icons/sprite.svg"            "$app/app/assets/images/sprite.svg"
 cp "$ui/tokens.css"                       "$app/app/assets/stylesheets/design-system-tokens.css"
-echo "Synced design-system-lit.js, sprite.svg and design-system-tokens.css from $ui"
+echo "Synced design-system.js, sprite.svg and design-system-tokens.css from $ui"

@@ -1,16 +1,27 @@
-# Publishes packages/ui (@gowthaman-rently/design-system-lit) to GitHub Packages.
+# Publishes the design system to GitHub Packages. One workflow for both packages: the
+# release tag picks the package whose version it matches.
 #
-# To release: set "version" in packages/ui/package.json (e.g. 0.2.0), push it to
-# master, then publish a GitHub Release tagged with the same version (v0.2.0).
-# "Run workflow" in the Actions tab publishes the version in package.json.
-# A release also gets the single-file bundle and tokens.css attached, for apps without
-# a JavaScript bundler (importmap-rails): see the Rails guide in Storybook.
+#   packages/ui-stencil  @gowthaman-rently/design-system      0.3.0 and up (Stencil)
+#   packages/ui          @gowthaman-rently/design-system-lit  0.2.x, fixes only (Lit)
+#
+# To release: set "version" in the package's package.json (e.g. 0.3.1), push it to master,
+# then publish a GitHub Release tagged v and the version (v0.3.1). The workflow fails if the
+# tag matches neither package. Lit versions stay 0.2.x: 0.3.0 and up belong to design-system.
+# "Run workflow" in the Actions tab publishes the version in package.json of the package you
+# pick. A release also gets the package's single-file bundle and tokens.css attached, for apps
+# without a JavaScript bundler (importmap-rails): see the Rails guide in Storybook.
 name: Publish package
 
 on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      package:
+        description: Package to publish (the version in its package.json)
+        type: choice
+        options: [design-system, design-system-lit]
+        default: design-system
 
 permissions:
   contents: write # attach files to the release
@@ -33,26 +44,50 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: '@gowthaman-rently'
 
-      - name: Check that the release tag matches the package version
-        if: github.event_name == 'release'
+      - name: Pick the package
+        id: pick
+        env:
+          PACKAGE: ${{ inputs.package }}
         run: |
-          version="v$(node -p "require('./packages/ui/package.json').version")"
-          if [ "$GITHUB_REF_NAME" != "$version" ]; then
-            echo "::error::Release tag $GITHUB_REF_NAME doesn't match packages/ui/package.json ($version)."
+          stencil="v$(node -p "require('./packages/ui-stencil/package.json').version")"
+          lit="v$(node -p "require('./packages/ui/package.json').version")"
+          if [ "$stencil" = "$lit" ]; then
+            echo "::error::Both packages have version $stencil. Lit versions stay 0.2.x."
             exit 1
           fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            [ "$PACKAGE" = design-system-lit ] && dir=packages/ui || dir=packages/ui-stencil
+          elif [ "$GITHUB_REF_NAME" = "$stencil" ]; then
+            dir=packages/ui-stencil
+          elif [ "$GITHUB_REF_NAME" = "$lit" ]; then
+            dir=packages/ui
+          else
+            echo "::error::Release tag $GITHUB_REF_NAME matches neither packages/ui-stencil ($stencil) nor packages/ui ($lit)."
+            exit 1
+          fi
+          name="$(node -p "require('./$dir/package.json').name")"
+          echo "Publishing $name from $dir"
+          {
+            echo "dir=$dir"
+            echo "name=$name"
+            echo "bundle=dist/bundle/${name#@gowthaman-rently/}.js"
+          } >> "$GITHUB_OUTPUT"
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm --filter design-system-lit build
-
-      - run: pnpm --filter design-system-lit publish --no-git-checks
+      - run: pnpm --filter "$PACKAGE" build
         env:
+          PACKAGE: ${{ steps.pick.outputs.name }}
+
+      - run: pnpm --filter "$PACKAGE" publish --no-git-checks
+        env:
+          PACKAGE: ${{ steps.pick.outputs.name }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Attach the single-file bundle and tokens to the release
         if: github.event_name == 'release'
-        working-directory: packages/ui
+        working-directory: ${{ steps.pick.outputs.dir }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/bundle/design-system-lit.js tokens.css --clobber
+          BUNDLE: ${{ steps.pick.outputs.bundle }}
+        run: gh release upload "$GITHUB_REF_NAME" "$BUNDLE" tokens.css --clobber

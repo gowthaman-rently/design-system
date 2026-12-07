@@ -1,0 +1,82 @@
+:host {
+  display: block;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--ds-space-6) var(--ds-space-4);
+  background: var(--ds-color-bg);
+  color: var(--ds-color-text);
+}
+
+.card {
+  width: 100%;
+  max-width: var(--ds-auth-card-width, 28rem);
+  padding: 2rem;
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-card);
+}
+
+/*
+ * Spacing and centring come from containers in here, not from margins on slotted
+ * elements: page CSS beats ::slotted(), and Tailwind's Preflight sets every margin to 0.
+ * A slot is display: contents, so an empty logo slot adds no gap.
+ */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-6);
+  margin-block-end: var(--ds-space-6);
+}
+::slotted([slot='logo']) {
+  max-height: 2.5rem;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--ds-font-size-xl);
+  font-weight: var(--ds-font-weight-bold);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.body {
+  display: grid;
+  /* Not auto: long unbreakable content (an email address) must not widen the card. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-4);
+}
+
+.footer {
+  width: 100%;
+  max-width: var(--ds-auth-card-width, 28rem);
+  padding-block-start: var(--ds-space-6);
+}
+
+/* Narrow screens: the card is the page. */
+@media (max-width: 39.99rem) {
+  .page {
+    justify-content: flex-start;
+    padding: 0;
+    background: var(--ds-color-surface);
+  }
+  .card {
+    max-width: none;
+    padding: var(--ds-space-6) var(--ds-space-4);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .footer {
+    max-width: none;
+    padding: 0 var(--ds-space-4) var(--ds-space-6);
+  }
+}

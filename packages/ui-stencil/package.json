@@ -1,0 +1,83 @@
+{
+  "name": "@gowthaman-rently/design-system",
+  "version": "0.3.0",
+  "description": "Stencil web components with React wrappers, design tokens and SSR support",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gowthaman-rently/design-system-lit.git",
+    "directory": "packages/ui-stencil"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "hydrate",
+    "tokens.css",
+    "custom-elements.json"
+  ],
+  "customElements": "custom-elements.json",
+  "imports": {
+    "#server-render": {
+      "types": "./lib/react/server-render.ts",
+      "node": "./dist/react/server-render.js",
+      "default": "./dist/react/server-render.browser.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./components/*": "./dist/components/*",
+    "./hydrate": {
+      "types": "./hydrate/index.d.ts",
+      "import": {
+        "types": "./hydrate/index.d.mts",
+        "default": "./hydrate/index.mjs"
+      },
+      "require": "./hydrate/index.js"
+    },
+    "./bundle": "./dist/bundle/design-system.js",
+    "./icons/*": "./dist/icons/*",
+    "./tokens.css": "./tokens.css",
+    "./custom-elements.json": "./custom-elements.json"
+  },
+  "scripts": {
+    "build": "stencil build && cp hydrate/index.d.ts hydrate/index.d.mts && node scripts/react-properties.mjs && tsc -p tsconfig.lib.json && node scripts/build-icons.mjs && vite build -c vite.bundle.config.ts",
+    "dev": "stencil build --watch & tsc -p tsconfig.lib.json --watch",
+    "typecheck": "tsc -p tsconfig.lib.json --noEmit && tsc -p stories",
+    "storybook": "pnpm build && storybook dev --port 6007",
+    "build-storybook": "pnpm build && storybook build"
+  },
+  "dependencies": {
+    "@stencil/react-output-target": "^1.8.2"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@stencil/core": "4.45.6",
+    "@storybook/addon-a11y": "^11.0.2",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/addon-themes": "^11.0.2",
+    "@storybook/web-components-vite": "^11.0.2",
+    "@types/react": "^19.3.0",
+    "lit": "^3.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "^11.0.2",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.8"
+  }
+}

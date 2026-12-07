@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from 'react'
-import { Button, Dialog, Tab, TabPanel, Tabs, TextField } from '@gowthaman-rently/design-system-lit/react'
+import { Button, Dialog, Tab, TabPanel, Tabs, TextField } from '@gowthaman-rently/design-system/react'
 import { routes } from './auth/routes'
 import './showcase.css'
 

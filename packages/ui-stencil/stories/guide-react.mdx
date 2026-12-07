@@ -1,0 +1,288 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Guides/React and Next.js" />
+
+# Using the components in React and Next.js
+
+The package includes React components for every element, with typed props and events.
+They work in React 18 and 19, and in Next.js (App Router), where they are also rendered on
+the server.
+
+## 1. Install
+
+Add an `.npmrc` next to your `package.json`. GitHub Packages needs a token with the
+`read:packages` scope, even for public packages.
+
+```ini
+@gowthaman-rently:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+```bash
+npm install @gowthaman-rently/design-system
+```
+
+## 2. Load the design tokens once
+
+In your app entry: `main.tsx` (Vite) or `app/layout.tsx` (Next.js).
+
+```tsx
+import '@gowthaman-rently/design-system/tokens.css'
+```
+
+## 3. Use the components
+
+Always import from the `/react` entry point.
+
+```tsx
+import { Button, TextField } from '@gowthaman-rently/design-system/react'
+
+export function Signup() {
+  return (
+    <form>
+      <TextField name="email" type="email" label="Email" required />
+      <Button type="submit">Create account</Button>
+    </form>
+  )
+}
+```
+
+- `ds-alert` → `Alert`
+- `ds-auth-card` → `AuthCard`
+- `ds-button` → `Button`
+- `ds-checkbox` → `Checkbox`
+- `ds-error-summary` → `ErrorSummary`
+- `ds-icon` → `Icon`
+- `ds-identifier-chip` → `IdentifierChip`
+- `ds-legal-footer` → `LegalFooter`
+- `ds-text-field` → `TextField`
+- `ds-otp-field` → `OtpField`
+- `ds-password-checklist` → `PasswordChecklist`
+- `ds-resend-button` → `ResendButton`
+- `ds-sso-button` → `SsoButton`
+- `ds-dialog` → `Dialog`
+- `ds-tabs`, `ds-tab` and `ds-tab-panel` → `Tabs`, `Tab` and `TabPanel`
+- `Field`: label, hint and error around a native `<select>` or `<textarea>` (see "Other fields")
+
+Props match the element properties listed on each component's Docs page. Boolean props
+work as usual: `<Button disabled>`.
+
+## Events
+
+Components fire `ds-*` events. The React components expose them as props, and the value
+is in `event.detail`. `Button` uses the normal `onClick`.
+
+```tsx
+<TextField label="Search" onInput={(e) => setQuery(e.detail.value)} />  // ds-input
+<TextField label="Name" onChange={(e) => save(e.detail.value)} />       // ds-change, on blur or Enter
+<Checkbox onChange={(e) => setAgreed(e.detail.checked)}>…</Checkbox>   // ds-change
+<OtpField label="Code" onComplete={(e) => verify(e.detail.value)} />     // ds-complete, all digits entered
+<Tabs onChange={(e) => setTab(e.detail.value)}>…</Tabs>                 // ds-change
+<Dialog onClose={() => setOpen(false)}>…</Dialog>                        // ds-close
+<Alert dismissible onClose={() => setNotice(null)}>…</Alert>             // ds-close; e.detail.reason: 'button' or 'timeout'
+<PasswordChecklist for="pw" onChange={(e) => setValid(e.detail.valid)}>…</PasswordChecklist> // ds-change
+<ResendButton seconds={30} onReady={() => setCanResend(true)}>Resend code</ResendButton>     // ds-ready
+<IdentifierChip onEdit={() => setStep('email')}>{email}</IdentifierChip>                     // ds-edit
+```
+
+## Controlled components
+
+Pass the value and update it from the event, like a native input:
+
+```tsx
+const [email, setEmail] = useState('')
+<TextField label="Email" value={email} onInput={(e) => setEmail(e.detail.value)} />
+
+const [tab, setTab] = useState('general')
+<Tabs label="Settings" value={tab} onChange={(e) => setTab(e.detail.value)}>
+  <Tab panel="general">General</Tab>
+  <Tab panel="billing">Billing <span className="count">3</span></Tab>
+
+  <TabPanel name="general">…</TabPanel>
+  <TabPanel name="billing">…</TabPanel>
+</Tabs>
+```
+
+A `Tab`'s content is its label, so it can hold icons or badges. Its `panel` names the
+`TabPanel` it shows. Put each `Tab` and `TabPanel` directly inside `Tabs`, not inside a
+fragment or another component: `Tabs` marks the selected ones, also on the server.
+
+A dialog closes itself on Escape, the close button or a backdrop click. Keep your state in
+sync with `onClose`, or it won't open again:
+
+```tsx
+const [open, setOpen] = useState(false)
+
+<Button onClick={() => setOpen(true)}>Delete project…</Button>
+<Dialog label="Delete project?" open={open} onClose={() => setOpen(false)}>
+  <p>This permanently deletes the project.</p>
+  <div slot="footer">
+    <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+    <Button variant="danger" onClick={deleteProject}>Delete</Button>
+  </div>
+</Dialog>
+```
+
+## Forms
+
+`TextField` values are part of the form's `FormData`, and `required` and `type="email"`
+are validated on submit, just like native inputs. Give each field a `name`.
+
+```tsx
+function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault()
+  const data = Object.fromEntries(new FormData(event.currentTarget))
+}
+
+<form onSubmit={handleSubmit}>
+  <TextField name="name" label="Full name" required />
+  <TextField name="password" type="password" label="Password" error={passwordError} />
+  <Button type="submit">Save</Button>
+  <Button type="reset" variant="ghost">Reset</Button>
+</form>
+```
+
+Set `error` to show a message, e.g. from the server. It marks the field invalid for screen
+readers (`aria-invalid`), but doesn't stop the form from being submitted again: once the
+user has fixed the value, the next submit must get through to replace the message. To block
+submitting, use `required`, `pattern`… or `setCustomValidity()`.
+
+- Enter in a field submits the form, as in a native input.
+- The browser's messages (`required`, `type="email"`, `pattern`, `minLength`) appear after
+  the user tries to submit, not when they leave the field.
+- For your own rules without showing a message right away, call
+  `setCustomValidity(message)` through a ref, as on a native input (`''` clears it).
+  Add `hideValidationMessage` if you show messages yourself.
+- Input props work as on `<input>`: `inputMode`, `enterKeyHint`, `maxLength`,
+  `minLength`, `pattern`, `readOnly`, and `min`, `max`, `step` with `type="number"`.
+- `passwordToggle` adds a show-password button to `type="password"`.
+- Content with `slot="prefix"` or `slot="suffix"` appears inside the field, e.g. an icon or a unit.
+- `autoFocus` works on `TextField`, `OtpField` and `Checkbox`. (React itself ignores
+  `autoFocus` on custom elements; the wrappers pass it on.)
+- A button outside the form can submit it with `form`, the form's `id`, as on a native
+  button: `<ResendButton form="resend-code" type="submit">`.
+
+## Forms with actions (React 19, Next.js Server Actions)
+
+`<form action={…}>` and `useActionState` work with the components: the fields are in the
+action's `FormData`, and `<Button type="submit">` submits the form. In Next.js the action
+can be a Server Action.
+
+```tsx
+'use client'
+const [state, formAction, pending] = useActionState(signIn, { email: '', errors: [], attempt: 0 })
+
+<form action={formAction}>
+  <TextField id="email" name="email" type="email" label="Email" required
+    defaultValue={state.email} error={errorFor(state.errors, 'email')} />
+  <Checkbox name="remember_me" defaultChecked={state.rememberMe}>Remember me</Checkbox>
+  <Button type="submit" loading={pending}>Continue</Button>
+</form>
+```
+
+- **React resets the form after the action**, and the fields reset like native inputs: to
+  `defaultValue` (`TextField`, `OtpField`) or `defaultChecked` (`Checkbox`). Pass them from
+  the action's state to keep what the user entered, as you would on native inputs. A
+  password or code field without a default is cleared, which is usually what you want.
+- A native `<select>` resets to its first option, and React doesn't update its default when
+  `defaultValue` changes. Give it a `key` that changes with each attempt, e.g.
+  `key={state.attempt}`, to mount it again with the new default.
+- `loading={pending}` shows a spinner on the button and ignores further clicks.
+- To submit as soon as a code is complete: `onComplete={() => formRef.current?.requestSubmit()}`.
+  The field's value is in the form by the time `onComplete` runs.
+
+### Error summary
+
+After a failed submit, list the problems above the form with `ErrorSummary`, each linking
+to its field's `id`. It takes focus when it appears, and its links focus the fields. Give
+it a `key` that changes with each attempt, so it takes focus again after another failed
+submit.
+
+```tsx
+{state.errors.length > 0 && (
+  <ErrorSummary key={state.attempt}>
+    <ul>
+      {state.errors.map((error) => (
+        <li key={error.field}><a href={`#${error.field}`}>{error.message}</a></li>
+      ))}
+    </ul>
+  </ErrorSummary>
+)}
+```
+
+Show the same messages on the fields with `error`. For a form that only the server
+validates, add `noValidate` to the `<form>`.
+
+## Other fields
+
+`Field` puts a label, hint and error around a native control the components don't cover,
+like a `<select>`, and links them (`htmlFor`, `aria-describedby`, `aria-invalid`).
+`className="ds-input"` makes the control look like `TextField`.
+
+```tsx
+import { Field } from '@gowthaman-rently/design-system/react'
+
+<Field label="State" hint="Where you live." error={errors.state} required>
+  <select id="state" name="state" className="ds-input" defaultValue="">
+    <option value="">Choose a state</option>
+    <option>Texas</option>
+  </select>
+</Field>
+```
+
+## Refs
+
+A `ref` gives you the element, with its methods:
+
+```tsx
+import type { DsTextField } from '@gowthaman-rently/design-system'
+
+const field = useRef<DsTextField>(null)
+<TextField ref={field} label="Email" />
+
+field.current?.focus()
+field.current?.reportValidity()
+```
+
+## Styling
+
+`className` and `style` go on the element. Use tokens and CSS parts to customize:
+
+```css
+.checkout {
+  --ds-color-primary: #0f766e;
+}
+
+.pill::part(base) {
+  border-radius: 999px;
+}
+```
+
+## Next.js
+
+- Components are **rendered on the server**, including their shadow DOM and styles, and
+  the browser reuses that DOM when the JavaScript loads. It works in Server and Client
+  Components, in static pages and with Cache Components. No configuration is needed.
+- Server rendering needs the Node.js runtime. In the Edge runtime, components render as
+  their tags and draw in the browser; `tokens.css` sizes them until then.
+- A component in a `<Suspense>` boundary that streams in after the JavaScript has loaded
+  can't reuse its server-rendered DOM, so it draws itself. Chrome then logs "A second
+  declarative shadow root cannot be created on a host" for it. The page works normally.
+- The `/react` entry point is a client module, so you can render components in Server
+  Components as long as you don't pass functions (like `onClick`). Put interactive parts
+  in a Client Component (`'use client'`). For example, a page can render `AuthCard`, the
+  logo and `LegalFooter` on the server, with the form as a Client Component inside.
+- Next.js 16 keeps the previous page in the DOM, hidden, after a client-side navigation.
+  Keep `id`s unique across pages that link to each other: `ErrorSummary` links and
+  `PasswordChecklist`'s `for` look fields up by `id`.
+- Import the components only from `/react`. The plain package entry registers the elements,
+  but has no React components.
+
+## Examples
+
+The repo's demo apps have whole sign-in pages built from the components: email and password
+steps, two-factor code with resend, new password, and account creation with an error
+summary. The page code is the same in both apps.
+
+- Next.js, with Server Actions: `apps/next-16/app/auth/`
+- Vite, with the actions running in the browser: `apps/react-19/src/auth/`

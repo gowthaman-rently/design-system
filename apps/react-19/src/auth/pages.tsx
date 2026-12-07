@@ -1,7 +1,7 @@
 // Whole pages. No hooks and no 'use client': in the Next.js app these are Server Components,
 // which render the card, logo and footer on the server and leave the forms to client
 // components. Same file in both apps.
-import { Alert, AuthCard } from '@gowthaman-rently/design-system-lit/react'
+import { Alert, AuthCard } from '@gowthaman-rently/design-system/react'
 import { CreateAccountForm } from './create-account-form'
 import { demo } from './logic'
 import { NewPasswordForm } from './new-password-form'
